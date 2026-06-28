@@ -1,0 +1,25 @@
+﻿using Barandaz.API.Framework;
+
+namespace Barandaz.API.Extensions
+{
+    public static class ConfigurationExtensions
+    {
+        public static WebApplication ConfigurePipeline(this WebApplication app)
+        {
+            app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
+
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwaggerDocumentation();
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseAuthorization();
+
+            app.MapControllers();
+
+            return app;
+        }
+    }
+}

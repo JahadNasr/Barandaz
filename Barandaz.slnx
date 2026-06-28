@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/API/">
+    <Project Path="src/API/Barandaz.API/Barandaz.API.csproj" Id="780dbb2f-28df-4cfd-b52c-11702502f420" />
+  </Folder>
+  <Folder Name="/src/Core/">
+    <Project Path="D:/Work2026/بارانداز جهاد نصر/SourceCode/Back/Barandaz/src/Core/Barandaz.Application/Barandaz.Application.csproj" Id="fb8240c8-38c6-42a9-8423-0b48ea550f55" />
+    <Project Path="D:/Work2026/بارانداز جهاد نصر/SourceCode/Back/Barandaz/src/Core/Barandaz.Domian/Barandaz.Domian.csproj" Id="144dd9d2-5608-4afb-8901-39a86caa1203" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="D:/Work2026/بارانداز جهاد نصر/SourceCode/Back/Barandaz/src/Infrastructure/Barandaz.Infrastructure.SqlServer/Barandaz.Infrastructure.SqlServer.csproj" Id="6353c9ba-a4cd-4f26-a3e1-ff7258637c36" />
+    <Project Path="src/Infrastructure/Barandaz.Infrastructure.Caching/Barandaz.Infrastructure.Caching.csproj" Id="94c78ed1-0132-490d-8cb3-44313b544cf0" />
+    <Project Path="src/Infrastructure/Barandaz.Infrastructure.SnowflakeIdGenerators/Barandaz.Infrastructure.SnowflakeIdGenerators.csproj" Id="d0282539-c8a3-4af1-9f44-80153ea4e050" />
+    <Project Path="src/Infrastructure/Barandz.Infrastructure.SimpleDateTime/Barandaz.Infrastructure.SimpleDateTime.csproj" Id="cdeb3a93-44eb-465e-a203-a112a35427ff" />
+  </Folder>
+  <Folder Name="/test/" />
+</Solution>
