@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace Barandaz.Domian.CreditLine.Events
 {
     public sealed record CreditConsumedEvent(
-     CreditLineId CreditLineId,
+     long CreditLineId,
      Money ConsumedAmount,
      Money AvailableCredit
  ) : IDomainEvent

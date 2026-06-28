@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.CreditLine.Events
 {
+
     public sealed record CreditReleasedEvent(
-      CreditLineId CreditLineId,
+      long CreditLineId,
+      string paymentReferenceId,
       Money ReleasedAmount,
       Money AvailableCredit
   ) : IDomainEvent

@@ -9,23 +9,30 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.CreditLine
 {
-    public sealed class CreditLine : AggregateRoot<CreditLineId>
+
+    public sealed class CreditLine : AggregateRoot<long>
     {
-        public long BuyerId         { get; private set; }
+        public long BuyerId { get; private set; }
         public Money CreditLimit { get; private set; } = default!;
         public Money ReservedCredit { get; private set; } = default!;
         public Money UsedCredit { get; private set; } = default!;
         public CreditLineStatus Status { get; private set; }
+
+        // نگهداری رزروهای فعال برای جلوگیری از لغو اشتباه یا مصرف بیش از حد
+        private readonly List<ActiveReservation> _activeReservations = new();
+        public IReadOnlyCollection<ActiveReservation> ActiveReservations => _activeReservations.AsReadOnly();
+
         public DateTime CreatedAt { get; private set; }
         public DateTime UpdatedAt { get; private set; }
 
         // محاسباتی — ذخیره نمی‌شه
+        // Available = Limit - Reserved - Used
         public Money AvailableCredit =>
             Money.Create(CreditLimit.Amount - ReservedCredit.Amount - UsedCredit.Amount, CreditLimit.Currency);
 
-        private CreditLine() : base(CreditLineId.Empty) { }
+        private CreditLine() { }
 
-        private CreditLine(long buyerId, Money creditLimit) : base(CreditLineId.Empty)
+        private CreditLine(long buyerId, Money creditLimit)
         {
             BuyerId = buyerId;
             CreditLimit = creditLimit;
@@ -38,15 +45,14 @@ namespace Barandaz.Domian.CreditLine
 
         // ─── Factory ────────────────────────────────────────────────────────────
 
-        public static CreditLine Create(long buyerId, Money creditLimit)
+        // متد کریت اصلاح شد: خروجی به Result تغییر یافت و throw ها حذف شدند
+        public static Result<CreditLine> Create(long buyerId, Money creditLimit)
         {
             if (buyerId <= 0)
-                throw new DomainValidationException(
-                    ErrorCodes.InvalidBuyer, "BuyerId is invalid.");
+                return Result.Failure<CreditLine>(CreditLineErrors.InvalidBuyer);
 
             if (creditLimit.Amount <= 0)
-                throw new DomainValidationException(
-                   ErrorCodes.InvalidLimit, "Credit limit must be greater than zero.");
+                return Result.Failure<CreditLine>(CreditLineErrors.InvalidLimit);
 
             var creditLine = new CreditLine(buyerId, creditLimit);
 
@@ -58,124 +64,144 @@ namespace Barandaz.Domian.CreditLine
 
         // ─── Domain Methods ──────────────────────────────────────────────────────
 
-        /// <summary>
-        /// قبل از ثبت خرید — بررسی و رزرو اعتبار
-        /// </summary>
-        public void Reserve(Money amount)
+        public Result Reserve(long orderId, Money amount)
         {
-            EnsureActive();
+            var activeCheck = EnsureActive();
+            if (activeCheck.IsFailure)
+                return activeCheck;
 
             if (amount.Amount <= 0)
-                throw new DomainValidationException(
-                 ErrorCodes.InvalidAmount, "Reserve amount must be greater than zero.");
+                return Result.Failure(CreditLineErrors.InvalidAmount);
+
+            if (_activeReservations.Any(r => r.OrderId == orderId))
+                return Result.Failure(CreditLineErrors.DuplicateTransaction);
 
             if (amount.Amount > AvailableCredit.Amount)
-                throw new DomainValidationException(
-                    ErrorCodes.InsufficientCredit,
-                        $"Insufficient credit. Available: {AvailableCredit.Amount}, Requested: {amount.Amount}");
+                return Result.Failure(CreditLineErrors.InsufficientCredit);
 
+            _activeReservations.Add(new ActiveReservation(orderId, amount));
             ReservedCredit = Money.Create(ReservedCredit.Amount + amount.Amount, CreditLimit.Currency);
             UpdatedAt = DateTime.UtcNow;
 
             AddDomainEvent(new CreditReservedEvent(Id, amount, AvailableCredit));
+
+            return Result.Success();
         }
 
-        /// <summary>
-        /// بعد از تسویه — مصرف اعتبار رزروشده (رزرو → مصرف)
-        /// </summary>
-        public void Consume(Money amount)
+        public Result Consume(long orderId)
         {
-            EnsureActive();
+            var activeCheck = EnsureActive();
+            if (activeCheck.IsFailure)
+                return activeCheck;
 
-            if (amount.Amount > ReservedCredit.Amount)
-                throw new DomainValidationException(
-                    ErrorCodes.InvalidConsume,
-                        "Cannot consume more than reserved credit.");
+            var reservation = _activeReservations.FirstOrDefault(r => r.OrderId == orderId);
+            if (reservation is null)
+                return Result.Failure(CreditLineErrors.ReservationNotFound);
 
-            ReservedCredit = Money.Create(ReservedCredit.Amount - amount.Amount, CreditLimit.Currency);
-            UsedCredit = Money.Create(UsedCredit.Amount + amount.Amount, CreditLimit.Currency);
+            _activeReservations.Remove(reservation);
+
+            ReservedCredit = Money.Create(ReservedCredit.Amount - reservation.Amount.Amount, CreditLimit.Currency);
+            UsedCredit = Money.Create(UsedCredit.Amount + reservation.Amount.Amount, CreditLimit.Currency);
             UpdatedAt = DateTime.UtcNow;
 
-            AddDomainEvent(new CreditConsumedEvent(Id, amount, AvailableCredit));
+            AddDomainEvent(new CreditConsumedEvent(Id, reservation.Amount, AvailableCredit));
+
+            return Result.Success();
         }
 
-        /// <summary>
-        /// بعد از تسویه نهایی — آزادسازی اعتبار مصرف‌شده برای معامله بعدی
-        /// </summary>
-        public void Release(Money amount)
+        public Result CancelReservation(long orderId)
         {
+            var reservation = _activeReservations.FirstOrDefault(r => r.OrderId == orderId);
+            if (reservation is null)
+                return Result.Failure(CreditLineErrors.ReservationNotFound);
+
+            _activeReservations.Remove(reservation);
+
+            ReservedCredit = Money.Create(ReservedCredit.Amount - reservation.Amount.Amount, CreditLimit.Currency);
+            UpdatedAt = DateTime.UtcNow;
+
+            // در اینجا به دلیل اینکه متد اینستنس است (استاتیک نیست)، استفاده از Id خود کلاس مجاز و صحیح است
+            AddDomainEvent(new CreditReservationCancelledEvent(Id, orderId, reservation.Amount, AvailableCredit));
+
+            return Result.Success();
+        }
+
+        public Result Release(Money amount, string paymentReferenceId)
+        {
+            if (amount.Amount <= 0)
+                return Result.Failure(CreditLineErrors.InvalidAmount);
+
             if (amount.Amount > UsedCredit.Amount)
-                throw new DomainValidationException(
-                   ErrorCodes.InvalidRelease,
-                        "Cannot release more than used credit.");
+                return Result.Failure(CreditLineErrors.InvalidRelease);
 
             UsedCredit = Money.Create(UsedCredit.Amount - amount.Amount, CreditLimit.Currency);
             UpdatedAt = DateTime.UtcNow;
 
-            AddDomainEvent(new CreditReleasedEvent(Id, amount, AvailableCredit));
+            AddDomainEvent(new CreditReleasedEvent(Id, paymentReferenceId, amount, AvailableCredit));
+
+            return Result.Success();
         }
 
-        /// <summary>
-        /// لغو رزرو — مثلاً وقتی Transaction کنسل می‌شه
-        /// </summary>
-        public void CancelReservation(Money amount)
+        public Result UpdateLimit(Money newLimit)
         {
-            if (amount.Amount > ReservedCredit.Amount)
-                throw new DomainValidationException(
-                   ErrorCodes.InvalidRelease,
-                        "Cannot cancel more than reserved credit.");
-
-            ReservedCredit = Money.Create(ReservedCredit.Amount - amount.Amount, CreditLimit.Currency);
-            UpdatedAt = DateTime.UtcNow;
-
-            AddDomainEvent(new CreditReleasedEvent(Id, amount, AvailableCredit));
-        }
-
-        public void UpdateLimit(Money newLimit)
-        {
-            EnsureActive();
+            if (Status != CreditLineStatus.Active)
+                return Result.Failure(CreditLineErrors.NotActive);
 
             if (newLimit.Amount <= 0)
-                throw new DomainValidationException(
-                    ErrorCodes.InvalidLimit, "New credit limit must be greater than zero.");
+                return Result.Failure(CreditLineErrors.InvalidLimit);
 
             var oldLimit = CreditLimit;
             CreditLimit = newLimit;
             UpdatedAt = DateTime.UtcNow;
 
             AddDomainEvent(new CreditLimitUpdatedEvent(Id, oldLimit, newLimit));
+
+            return Result.Success();
         }
 
-        public void Suspend()
+        private Result EnsureActive()
         {
             if (Status != CreditLineStatus.Active)
-                throw new DomainValidationException(
-                   ErrorCodes.InvalidStatusTransition,
-                        "Only active credit lines can be suspended.");
+                return Result.Failure(CreditLineErrors.NotActive);
+
+            return Result.Success();
+        }
+
+        public Result Suspend()
+        {
+            if (Status != CreditLineStatus.Active)
+                return Result.Failure(CreditLineErrors.InvalidStatusTransition);
 
             Status = CreditLineStatus.Suspended;
             UpdatedAt = DateTime.UtcNow;
+
+            return Result.Success();
         }
 
-        public void Reactivate()
+        public Result Reactivate()
         {
             if (Status != CreditLineStatus.Suspended)
-                throw new DomainValidationException(
-                   ErrorCodes.InvalidStatusTransition,
-                        "Only suspended credit lines can be reactivated.");
+                return Result.Failure(CreditLineErrors.InvalidStatusTransition);
 
             Status = CreditLineStatus.Active;
             UpdatedAt = DateTime.UtcNow;
-        }
 
-        // ─── Private Helpers ─────────────────────────────────────────────────────
-
-        private void EnsureActive()
-        {
-            if (Status != CreditLineStatus.Active)
-                throw new DomainValidationException(
-                   ErrorCodes.NotActive,
-                        $"CreditLine is not active. Current status: {Status}");
+            return Result.Success();
         }
     }
+
+    public class ActiveReservation
+    {
+        public long OrderId { get; private set; }
+        public Money Amount { get; private set; }
+        public DateTime ReservedAt { get; private set; }
+
+        public ActiveReservation(long orderId, Money amount)
+        {
+            OrderId = orderId;
+            Amount = amount;
+            ReservedAt = DateTime.UtcNow;
+        }
+    }
+
 }
