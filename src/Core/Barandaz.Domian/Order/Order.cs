@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.Order
 {
-    public class Order : AggregateRoot<long>
+    public class Order : AggregateRoot<OrderId>
     {
         // === شناسه و روابط ===
         public string TrackingCode { get; private set; } // جایگزین Code
@@ -42,9 +42,36 @@ namespace Barandaz.Domian.Order
         public bool IsCanceledByBuyer { get; private set; }        // CanceledByBuyer_Flag
 
         protected Order() { }
+        private Order(
+             OrderId id,
+             string trackingCode,
+             long offeringId,
+             long buyerId,
+             Weight requestedWeight,
+             Money unitPrice,
+             Money totalPrice,
+             Money taxAmount,
+             long? buyerBrokerId)
+        {
+            Id = id; 
+            TrackingCode = trackingCode;
+            OfferingId = offeringId;
+            BuyerId = buyerId;
+            RequestedWeight = requestedWeight;
+            UnitPrice = unitPrice;
+            TotalPrice = totalPrice;
+            TaxAmount = taxAmount;
+            BuyerBrokerId = buyerBrokerId;
+
+            Status = OrderStatus.PendingFundsLock;
+            PaymentStatus = PaymentStatus.Pending;
+            DeliveryStatus = DeliveryStatus.Pending;
+            CreatedAt = DateTime.UtcNow;
+        }
 
         // متد Factory برای ایجاد سفارش جدید
         public static Order Create(
+            OrderId orderId,
         long offeringId,
         long buyerId,
         Weight requestedWeight,
@@ -58,6 +85,7 @@ namespace Barandaz.Domian.Order
 
             var order = new Order
             {
+                Id = orderId,
                 TrackingCode = GenerateTrackingCode(), 
                 OfferingId = offeringId,
                 BuyerId = buyerId,

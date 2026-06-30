@@ -20,4 +20,8 @@
     <Folder Include="Product\Events\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Product\ProductId.cs" />
+  </ItemGroup>
+
 </Project>

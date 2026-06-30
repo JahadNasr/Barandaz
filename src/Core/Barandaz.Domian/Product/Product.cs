@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Barandaz.Domian.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,12 +7,9 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.Product
 {
-    public class Product
+    public class Product:AggregateRoot<ProductId>
     {
-        /// <summary>
-        /// شناسه یکتای محصول (تولید شده توسط Snowflake)
-        /// </summary>
-        public long Id { get; private set; }
+        
        public string Name { get; private set; }
         public string Category { get; private set; }
         public string Description { get; private set; }
@@ -41,7 +39,7 @@ namespace Barandaz.Domian.Product
 
         private Product() { }
 
-        public Product(long id, string name, string category,  string description,
+        public Product(ProductId id, string name, string category,  string description,
                        string imageUrl, ProductUnitOfMeasure unitOfMeasure,
                        decimal feePercentage, decimal penaltyPercentage)
         {
