@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace Barandaz.Domian.CreditLine.Events
 {
     public class CreditReservationCancelledEvent(
-        long CreditLineId,
+        CreditLineId CreditLineId,
         long OrderId,
       Money ReservedAmount,
       Money AvailableCredit

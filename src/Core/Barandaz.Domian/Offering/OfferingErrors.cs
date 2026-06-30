@@ -36,7 +36,28 @@ namespace Barandaz.Domian.Offering
                {
                    ["Status"] = status
                });
-
+        public static Error NotDraft(string status)
+         => Error.Create(
+             code: "Offering.NotDraft",
+             message: "این عرضه در وضعیت پیش نویس نیست و حال حاضر غیر قابل رزرو است",
+             details: new Dictionary<string, object>
+             {
+                 ["Status"] = status
+             });
+        public static Error NotAggregatable(string status)
+       => Error.Create(
+           code: "Offering.NotDraft",
+           message: "این عرضه در وضعیت تایید نیست و حال حاضر غیر قابل رزرو است",
+           details: new Dictionary<string, object>
+           {
+               ["Status"] = status
+           });
+        public static Error AggregatedCannotMoveToBoard()
+     => Error.Create(
+         code: "Offering.NotDraft",
+         message: "این عرضه امکان انتقال به تابلو را ندارد ");
+       
+        
         public static Error InsufficientWeight(decimal availableWeight)
           => Error.Create(
               code: "Offering.InsufficientWeight",

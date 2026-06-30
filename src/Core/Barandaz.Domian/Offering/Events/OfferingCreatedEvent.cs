@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 namespace Barandaz.Domian.Offering.Events
 {
     public sealed record OfferingCreatedEvent(
-   long Id,
+   OfferingId Id,
     long SupplierId,
     Weight TotalWeight,
     Money BasePrice) : IDomainEvent

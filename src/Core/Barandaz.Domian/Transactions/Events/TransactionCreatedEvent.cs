@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.Framework;
+﻿using Barandaz.Domian.Common;
+using Barandaz.Domian.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,12 +9,17 @@ using System.Threading.Tasks;
 namespace Barandaz.Domian.Transactions.Events
 {
     public sealed record TransactionCreatedEvent(
-     long TransactionId,
-     long OfferingId,
-     long BuyerId,
-     decimal TotalAmount,
-     DateTime CreatedAt
- ) : IDomainEvent
+      TransactionId TransactionId,
+      long BuyerId,
+      long SellerId,
+      Money TotalAmount) : IDomainEvent
+    {
+        public DateTime OccurredOn { get; } = DateTime.UtcNow;
+    }
+
+    public sealed record FundsLockedEvent(
+        TransactionId TransactionId,
+        string EscrowReference) : IDomainEvent
     {
         public DateTime OccurredOn { get; } = DateTime.UtcNow;
     }

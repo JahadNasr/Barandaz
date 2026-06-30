@@ -9,14 +9,13 @@ using Barandaz.Domian.Offering.Events;
 
 namespace Barandaz.Domian.Offering
 {
-    public sealed class Offering : AggregateRoot<long>
+    
+    public sealed class Offering : AggregateRoot<OfferingId>
     {
         public string? TradingSymbol { get; private set; }
         // اطلاعات اصلی
         public long SupplierId { get; private set; }
-        /// <summary>
-       
-      
+
         public long? ParentOfferingId { get; private set; } // برای عرضه‌های خرد که تجمیع شده‌اند
         public bool IsAggregated => ParentOfferingId.HasValue;
         public SettlementType Settlement { get; private set; }
@@ -24,7 +23,7 @@ namespace Barandaz.Domian.Offering
         public string DeliveryLocation { get; private set; }
         public DateTimeOffset? AuctionStartTime { get; private set; } // زمان شروع معامله روی تابلو
         public DateTimeOffset? AuctionEndTime { get; private set; }   // زمان پایان معامله
-        /// </summary>
+
         public long? SupplierBrokerId { get; private set; }
         public long ProductId { get; private set; }
         public QualityGrade QualityGrade { get; private set; }
@@ -59,9 +58,9 @@ namespace Barandaz.Domian.Offering
         private Offering() { } // برای EF Core
 
         private Offering(
-          long id,
+            OfferingId id,
             long supplierId,
-           long prodcutId,
+            long productId,
             QualityGrade qualityGrade,
             int packagingTypeId,
             Weight totalWeight,
@@ -76,7 +75,7 @@ namespace Barandaz.Domian.Offering
             Id = id;
             SupplierId = supplierId;
             SupplierBrokerId = supplierBrokerId;
-            ProductId = prodcutId;
+            ProductId = productId;
             QualityGrade = qualityGrade;
             PackagingTypeId = packagingTypeId;
             TotalWeight = totalWeight;
@@ -96,9 +95,9 @@ namespace Barandaz.Domian.Offering
         }
 
         public static Offering Create(
-            long id,
+            OfferingId id,
             long supplierId,
-           long prodcutId,
+            long productId,
             QualityGrade qualityGrade,
             int packagingTypeId,
             Weight totalWeight,
@@ -113,8 +112,7 @@ namespace Barandaz.Domian.Offering
             return new Offering(
                 id,
                 supplierId,
-               
-              prodcutId,
+                productId,
                 qualityGrade,
                 packagingTypeId,
                 totalWeight,
@@ -126,34 +124,31 @@ namespace Barandaz.Domian.Offering
                 description,
                 supplierBrokerId);
         }
+
         // متدهای Domain
-        public void Approve(long? brokerId = null)
+        public Result Approve(long? brokerId = null)
         {
             if (Status != OfferingStatus.Draft)
-                throw new InvalidOperationException("فقط عرضه‌های پیش‌نویس قابل تایید هستند");
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
 
             Status = OfferingStatus.Available;
             BrokerApprovedAt = DateTime.UtcNow;
             SupplierBrokerId = brokerId;
-        }
 
- 
+            return Result.Success();
+        }
 
         public Result Reserve(Weight weight)
         {
             if (Status != OfferingStatus.Available && Status != OfferingStatus.PartiallyReserved)
-             
-            return Result.Failure(OfferingErrors.OfferingNotReservable(Status.ToString()));
-
-            
+                return Result.Failure(OfferingErrors.OfferingNotReservable(Status.ToString()));
 
             if (weight > AvailableWeight)
-               return Result.Failure(OfferingErrors.InsufficientWeight(AvailableWeight.Value));
-
+                return Result.Failure(OfferingErrors.InsufficientWeight(AvailableWeight.Value));
 
             if (weight < MinimumOrderWeight)
-                 return Result.Failure(OfferingErrors.MinimumOrder(MinimumOrderWeight.Value));
-            
+                return Result.Failure(OfferingErrors.MinimumOrder(MinimumOrderWeight.Value));
+
             ReservedWeight = ReservedWeight.Add(weight);
 
             if (AvailableWeight.Value == 0)
@@ -162,13 +157,13 @@ namespace Barandaz.Domian.Offering
                 Status = OfferingStatus.PartiallyReserved;
 
             AddDomainEvent(new OfferingReservedEvent(Id, weight, ReservedWeight));
-            return Result.Success(Id);
+            return Result.Success();
         }
 
         public Result ConfirmSale(Weight weight)
         {
             if (weight > ReservedWeight)
-             return Result.Failure(OfferingErrors.MoreConfrimWeight(ReservedWeight.Value));
+                return Result.Failure(OfferingErrors.MoreConfrimWeight(ReservedWeight.Value));
 
             ReservedWeight = ReservedWeight.Subtract(weight);
             SoldWeight = SoldWeight.Add(weight);
@@ -179,62 +174,66 @@ namespace Barandaz.Domian.Offering
                 Status = OfferingStatus.PartiallyReserved;
             else
                 Status = OfferingStatus.Available;
-            return Result.Success(Id);
+
+            return Result.Success();
         }
-        public void MarkAsAggregated(long parentOfferingId)
+
+        public Result MarkAsAggregated(long parentOfferingId)
         {
             if (Status != OfferingStatus.Draft && Status != OfferingStatus.PendingApproval)
-                throw new InvalidOperationException("فقط عرضه‌های اولیه قابل تجمیع هستند.");
+                return Result.Failure(OfferingErrors.NotAggregatable(Status.ToString()));
 
             ParentOfferingId = parentOfferingId;
             Status = OfferingStatus.Aggregated;
+            return Result.Success();
         }
 
         // رفتار: تأیید و ارسال به تابلو
-        public void ApproveAndMoveToBoard(string tradingSymbol, DateTime auctionStartTime)
+        public Result ApproveAndMoveToBoard(string tradingSymbol, DateTime auctionStartTime)
         {
             if (IsAggregated)
-                throw new InvalidOperationException("عرضه تجمیع‌شده مستقیماً روی تابلو نمی‌رود.");
+                return Result.Failure(OfferingErrors.AggregatedCannotMoveToBoard());
 
             TradingSymbol = tradingSymbol;
             AuctionStartTime = auctionStartTime;
             Status = OfferingStatus.ReadyForBoard;
+            return Result.Success();
         }
+
         public Result CancelReservation(Weight weight)
         {
             if (weight > ReservedWeight)
                 return Result.Failure(OfferingErrors.CancelReservation(ReservedWeight.Value));
 
-            
             ReservedWeight = ReservedWeight.Subtract(weight);
 
             if (ReservedWeight.Value == 0)
                 Status = OfferingStatus.Available;
             else
                 Status = OfferingStatus.PartiallyReserved;
-            return Result.Success(Id);
+
+            return Result.Success();
         }
 
         public Result MarkAsExpired()
         {
             if (Status == OfferingStatus.Sold || Status == OfferingStatus.Canceled)
-              
-            return Result.Failure(OfferingErrors.NotExpired(OfferingStatus.Expired.ToString()));
+                return Result.Failure(OfferingErrors.NotExpired(Status.ToString()));
 
             Status = OfferingStatus.Expired;
-            return Result.Success(Id);
+            return Result.Success();
         }
 
         public Result Cancel()
         {
             if (Status == OfferingStatus.Sold)
-             return Result.Failure(OfferingErrors.NotAllowSealdOfferSaled(OfferingStatus.Sold.ToString()));
+                return Result.Failure(OfferingErrors.NotAllowSealdOfferSaled(Status.ToString()));
 
             if (ReservedWeight.Value > 0)
-              return Result.Failure(OfferingErrors.NotAllowSealdReservedOffer(OfferingStatus.PartiallyReserved.ToString()));
+                return Result.Failure(OfferingErrors.NotAllowSealdReservedOffer(Status.ToString()));
 
             Status = OfferingStatus.Canceled;
-            return Result.Success(Id);
+            return Result.Success();
         }
 
         public void SoftDelete()
@@ -242,4 +241,5 @@ namespace Barandaz.Domian.Offering
             IsDeleted = true;
         }
     }
+
 }

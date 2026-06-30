@@ -9,8 +9,7 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.CreditLine
 {
-
-    public sealed class CreditLine : AggregateRoot<long>
+    public sealed class CreditLine : AggregateRoot<CreditLineId>
     {
         public long BuyerId { get; private set; }
         public Money CreditLimit { get; private set; } = default!;
@@ -32,8 +31,9 @@ namespace Barandaz.Domian.CreditLine
 
         private CreditLine() { }
 
-        private CreditLine(long buyerId, Money creditLimit)
+        private CreditLine(CreditLineId id, long buyerId, Money creditLimit)
         {
+            Id = id;
             BuyerId = buyerId;
             CreditLimit = creditLimit;
             ReservedCredit = Money.Create(0, creditLimit.Currency);
@@ -45,8 +45,7 @@ namespace Barandaz.Domian.CreditLine
 
         // ─── Factory ────────────────────────────────────────────────────────────
 
-        // متد کریت اصلاح شد: خروجی به Result تغییر یافت و throw ها حذف شدند
-        public static Result<CreditLine> Create(long buyerId, Money creditLimit)
+        public static Result<CreditLine> Create(CreditLineId id, long buyerId, Money creditLimit)
         {
             if (buyerId <= 0)
                 return Result.Failure<CreditLine>(CreditLineErrors.InvalidBuyer);
@@ -54,7 +53,7 @@ namespace Barandaz.Domian.CreditLine
             if (creditLimit.Amount <= 0)
                 return Result.Failure<CreditLine>(CreditLineErrors.InvalidLimit);
 
-            var creditLine = new CreditLine(buyerId, creditLimit);
+            var creditLine = new CreditLine(id, buyerId, creditLimit);
 
             creditLine.AddDomainEvent(new CreditLineCreatedEvent(
                 creditLine.Id, buyerId, creditLimit, creditLine.CreatedAt));
@@ -120,7 +119,6 @@ namespace Barandaz.Domian.CreditLine
             ReservedCredit = Money.Create(ReservedCredit.Amount - reservation.Amount.Amount, CreditLimit.Currency);
             UpdatedAt = DateTime.UtcNow;
 
-            // در اینجا به دلیل اینکه متد اینستنس است (استاتیک نیست)، استفاده از Id خود کلاس مجاز و صحیح است
             AddDomainEvent(new CreditReservationCancelledEvent(Id, orderId, reservation.Amount, AvailableCredit));
 
             return Result.Success();
@@ -203,5 +201,6 @@ namespace Barandaz.Domian.CreditLine
             ReservedAt = DateTime.UtcNow;
         }
     }
+
 
 }

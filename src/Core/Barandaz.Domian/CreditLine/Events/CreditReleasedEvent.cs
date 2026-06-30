@@ -10,7 +10,7 @@ namespace Barandaz.Domian.CreditLine.Events
 {
 
     public sealed record CreditReleasedEvent(
-      long CreditLineId,
+      CreditLineId CreditLineId,
       string paymentReferenceId,
       Money ReleasedAmount,
       Money AvailableCredit
