@@ -33,13 +33,14 @@ namespace Barandaz.Domian.User
         public static User Create(UserId id , Phone phoneNumber, UserRole role)
         {
             var user = new User(id , phoneNumber, role);
-            user.AddDomainEvent(new UserCreatedEvent(id , phoneNumber));
+            user.AddDomainEvent(new UserCreatedEvent(id.Value , phoneNumber.Value));
             return user;
         }
 
         public Result SetOtp(Otp otp)
         {
             OtpCode = Otp.Generate();
+            AddDomainEvent(new OtpSetupedEvent(Id.Value, OtpCode.Code));
             return Result.Success();
         }
 
@@ -51,6 +52,7 @@ namespace Barandaz.Domian.User
             if (!OtpCode.IsValid(code))
                 return Result.Failure(UserErrors.InvalidOtpError(Id.Value));
 
+            AddDomainEvent(new OtpVeifiedEvent(Id.Value));
             OtpCode = null; 
             return Result.Success();
         }
@@ -60,4 +62,4 @@ namespace Barandaz.Domian.User
     }
 
 }
-}
+

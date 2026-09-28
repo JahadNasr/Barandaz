@@ -38,6 +38,8 @@ namespace Barandaz.Domian.Transactions
         public DateTime? SettledAt { get; private set; }
         public DateTime UpdatedAt { get; private set; }
 
+
+
         private Transaction() { }
 
         private Transaction(

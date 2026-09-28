@@ -10,8 +10,8 @@ namespace Barandaz.Domian.User.Events
 {
     public sealed record UserCreatedEvent
         (
-            UserId id , 
-            Phone UserPhone
+            long id , 
+            string UserPhone
         ) : IDomainEvent
     {
         public DateTime OccurredOn { get; } = DateTime.UtcNow;
