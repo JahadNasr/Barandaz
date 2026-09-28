@@ -19,21 +19,21 @@ namespace Barandaz.Domian.Common
                 throw new NullReferenceException("شماره تلفن نمیتواند خالی باشد.");
 
             if (!phone.All(char.IsDigit))
-                throw new ArgumentException
+                throw new InvalidOperationException
                     ("شماره تلفن فقط باید تشکیل شده از ارقام باشد و نمی تواند شامل حروف شود.");
 
             if (!phone.StartsWith("09") && !phone.StartsWith("98") && !phone.StartsWith("+98"))
-                throw new ArgumentException("شماره تلفن معتبر نمی باشد .");
+                throw new InvalidOperationException("شماره تلفن معتبر نمی باشد .");
 
             if ((phone.StartsWith("09") && phone.Length != 11) ||
                 (phone.StartsWith("98") && phone[2] != '9' && phone.Length != 12) ||
                 (phone.StartsWith("+98") && phone[3] != '9' && phone.Length != 13)
                 )
-                throw new ArgumentException("تعداد ارقام معتبر نمیباشد .");
+                throw new InvalidOperationException("تعداد ارقام معتبر نمیباشد .");
 
             string NormalizedPhone = Normalize(phone);
             if (!IsValid(NormalizedPhone))
-                throw new ArgumentException("فرمت شماره تلفن نامعتبر است");
+                throw new InvalidOperationException("فرمت شماره تلفن نامعتبر است");
 
             Value = NormalizedPhone;
         }

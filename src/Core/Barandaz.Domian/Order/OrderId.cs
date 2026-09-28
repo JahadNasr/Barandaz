@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.Order
 {
-    public sealed record UserIdOrderId
+    public sealed record OrderId
     {
         public long Value { get; }
 

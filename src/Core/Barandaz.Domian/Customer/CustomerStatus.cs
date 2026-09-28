@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Barandaz.Domian.User
+namespace Barandaz.Domian.Customer
 {
-    public enum UserStatus
+    public enum CustomerStatus
     {
         Pending = 1 , 
         Approved = 2 , 

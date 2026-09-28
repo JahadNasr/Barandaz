@@ -1,4 +1,5 @@
 ﻿using Barandaz.Domian.Common;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Order;
 using Barandaz.Domian.User.Events;
@@ -15,7 +16,6 @@ namespace Barandaz.Domian.User
         public UserId Id { get; private set; }
         public Phone PhoneNumber { get; private set; }
         public UserRole Role { get; private set; }
-        public UserStatus Status { get; private set; } // وضعیت تایید کاربر
         public Otp? OtpCode { get; private set; } // کد تایید ارسال شده برای ورود
         public RefreshToken RefreshToken { get; private set; }
         public DateTime CreatedAt { get; private set; }
@@ -27,15 +27,14 @@ namespace Barandaz.Domian.User
             Id = id;
             PhoneNumber = phone;
             Role = role;
-            Status = UserStatus.Pending;
             CreatedAt = DateTime.UtcNow;
         }
 
-        public static Result<User> Create(UserId id , Phone phoneNumber, UserRole role)
+        public static User Create(UserId id , Phone phoneNumber, UserRole role)
         {
             var user = new User(id , phoneNumber, role);
             user.AddDomainEvent(new UserCreatedEvent(id , phoneNumber));
-            return Result<User>.Success(user);
+            return user;
         }
 
         public Result SetOtp(Otp otp)
@@ -53,26 +52,6 @@ namespace Barandaz.Domian.User
                 return Result.Failure(UserErrors.InvalidOtpError(Id.Value));
 
             OtpCode = null; 
-            return Result.Success();
-        }
-
-        public Result Approve()
-        {
-            if (Status != UserStatus.Pending)
-                return Result.Failure(UserErrors.NotInPendingStatusError(Id.Value));
-
-            Status = UserStatus.Approved;
-            AddDomainEvent(new UserApprovedEvent(Id , PhoneNumber));
-            return Result.Success();
-        }
-
-        public Result Reject()
-        {
-            if (Status != UserStatus.Pending)
-                return Result.Failure(UserErrors.NotInPendingStatusError(Id.Value));
-
-            Status = UserStatus.Inactive;
-            AddDomainEvent(new UserRejectedEvent(Id , PhoneNumber));
             return Result.Success();
         }
 
