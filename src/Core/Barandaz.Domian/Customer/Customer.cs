@@ -16,7 +16,7 @@ namespace Barandaz.Domian.Customer
         public string Name { get; private set; }
         public string LastName { get; private set; }
         public NationalCode NationalCode { get; private set; } // گد ملی
-        public BankAccount BankAccount { get; private set; } // اطلاعات حساب بانکی
+        public BankAccount BankAccount { get; private set; } // اطلاعات حساب بانکی 
         public Email? Email { get; private set; }
         public bool ContractConfirmation { get; private set; } // تایید قرارداد و محدودیت های حقوقی، تجاری سیستم
         public bool BankAccountConfirmation { get; private set; } // تایید اطلاعات بانکی کاربر

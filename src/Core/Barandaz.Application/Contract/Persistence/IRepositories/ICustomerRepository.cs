@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Barandaz.Domian.IRepositories
+namespace Barandaz.Application.IRepositories
 {
     public interface ICustomerRepository
     {
