@@ -25,6 +25,7 @@ namespace Barandaz.Domian.Supply
         public DateTime OnBoardAt { get; private set; } // تاریخ رفتن بروی تابلو
         public string RejectionReason { get; private set; } // دلیل رد درخواست عرضه
         public string RevisionNotes { get; private set; } // یادداشت اصلاح
+        public string CancelationReason { get; private set; } // دلیل کنسل کردن عرضه
 
         private readonly List<SupplyItem> _items;
         public IReadOnlyCollection<SupplyItem> Items => _items.AsReadOnly();
@@ -81,6 +82,7 @@ namespace Barandaz.Domian.Supply
                 return Result.Failure(SupplyErrors.SupplyIdInvalidError());
 
             BrokerId = brokerId;
+            SupplyStatus = SupplyStatus.PendingBrokerApproval;
             AddDomainEvent(new SupplyBrokerSelectedEvent(Id.Value, CustomerId, brokerId));
             return Result.Success();
         }
@@ -97,5 +99,94 @@ namespace Barandaz.Domian.Supply
             return Result.Success();
         }
 
+        public Result RemoveItem(long itemId)
+        {
+            if (SupplyStatus is not SupplyStatus.Draft)
+                return Result.Failure(SupplyErrors.SupplyIsNotInDraftStatusError(Id.Value, CustomerId));
+            if (itemId <= 0)
+                return Result.Failure(SupplyErrors.SupplyItemNullError(Id.Value, CustomerId));
+
+            SupplyItem? find = _items.SingleOrDefault(x => x.Id == itemId);
+            if (find is null)
+                return Result.Failure(SupplyErrors.SupplyItemNotFoundError(Id.Value , CustomerId));
+
+            _items.Remove(find);
+            AddDomainEvent(new SupplyItemRemovedEvent(Id.Value, CustomerId, itemId));
+            return Result.Success();
+        }
+
+        public Result ApprovedByBroker()
+        {
+            if (SupplyStatus is not SupplyStatus.PendingBrokerApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(Id.Value , CustomerId));
+
+            SupplyStatus = SupplyStatus.PendingBankApproval;
+            AddDomainEvent(new SupplyApprovedByrokerEvent(Id.Value, CustomerId, BrokerId));
+            return Result.Success();
+        }
+        
+        public Result RejectedByBroker(string reason)
+        {
+            if (SupplyStatus is not SupplyStatus.PendingBrokerApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(Id.Value , CustomerId));
+
+            SupplyStatus = SupplyStatus.RejectedByBroker;
+            RejectionReason = reason;
+            AddDomainEvent(new SupplyRejectedByBrokerEvent(Id.Value, CustomerId, BrokerId , reason));
+            return Result.Success();
+        }
+
+        public Result RequestRevision(string revision)
+        {
+            if (SupplyStatus is not SupplyStatus.PendingBrokerApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(Id.Value, CustomerId));
+            if (string.IsNullOrWhiteSpace(revision))
+                return Result.Failure(SupplyErrors.SupplyRevisionIsNullOrEmptyError(Id.Value , CustomerId , BrokerId));
+
+            SupplyStatus = SupplyStatus.NeedsRevision;
+            RevisionNotes = revision;
+            AddDomainEvent(new SupplyRevisionNeedsByBrokerEvent(Id.Value, CustomerId, BrokerId, revision));
+            return Result.Success();
+        }
+
+        public Result ApprovedByBank()
+        {
+            if (SupplyStatus is not SupplyStatus.PendingBankApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId));
+
+            SupplyStatus = SupplyStatus.Approved;
+            AddDomainEvent(new SupplyApprovedByBankEvent(Id.Value, CustomerId, BrokerId));
+            return Result.Success();
+        }
+        
+        public Result ApprovedByBank(string reason)
+        {
+            if (SupplyStatus is not SupplyStatus.PendingBankApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId));
+
+            SupplyStatus = SupplyStatus.RejectedByBank;
+            AddDomainEvent(new SupplyRejectedByBankEvent(Id.Value, CustomerId, BrokerId , reason));
+            return Result.Success();
+        }
+
+        public Result Cancel(string cancelationReason)
+        {
+            if (string.IsNullOrWhiteSpace(cancelationReason))
+                return Result.Failure(SupplyErrors.SupplyCancelationReasonIsNullOrEmptyError(Id.Value, CustomerId, BrokerId));
+
+            SupplyStatus = SupplyStatus.Cancelled;
+            AddDomainEvent(new SupplyCanceledEvent(Id.Value, CustomerId, BrokerId, cancelationReason));
+            return Result.Success();
+        }
+
+        public Result OnBoard()
+        {
+            if (SupplyStatus is not SupplyStatus.Approved)
+                return Result.Failure(SupplyErrors.SupplyIsNotInApprovedStatusError(Id.Value , CustomerId , BrokerId));
+
+            SupplyStatus = SupplyStatus.OnBoard;
+            AddDomainEvent(new SupplyOnboardEvent(Id.Value, CustomerId, BrokerId));
+            return Result.Success();
+        }
     }
 }

@@ -40,7 +40,7 @@ namespace Barandaz.Domian.Supply
         public static Error SupplyIsNotInDraftStatusError(long id , long customerId)
             => Error.Create(
                 code: "Supply.SupplyIsNotInDraftStatusError",
-                message: "برای ثبت کارگزار یا اضافه کردن محصول جدید ، عرضه باید در وضعیت پیش نویس قرار داشته باشد",
+                message: "برای ثبت کارگزار ، حذف یا اضافه کردن محصول جدید ، عرضه باید در وضعیت پیش نویس قرار داشته باشد",
                 details: new Dictionary<string, object>()
                 {
                     ["Id"] = id ,
@@ -56,6 +56,76 @@ namespace Barandaz.Domian.Supply
                 {
                     ["Id"] = id ,
                     ["CustomerId"] = customerId
+                }
+                );
+        
+        public static Error SupplyItemNotFoundError(long id , long customerId)
+            => Error.Create(
+                code: "Supply.SupplyItemNotFoundError",
+                message: "ایتم پیدا نشد",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId
+                }
+                );
+        
+        public static Error SupplyIsNotInPendingToBrokerApprovalStatusError(long id , long customerId)
+            => Error.Create(
+                code: "Supply.SupplyIsNotInPendingToBrokerApprovalStatusError",
+                message: "عرضه در وضعیت در انتظار تایید کارگزار نمیباشد",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId
+                }
+                );
+        
+        public static Error SupplyIsNotInPendingToBankApprovalStatusError(long id , long customerId , long brokerId)
+            => Error.Create(
+                code: "Supply.SupplyIsNotInPendingToBankApprovalStatusError",
+                message: "عرضه در وضعیت در انتظار تایید بانک نمیباشد",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId ,
+                    ["BrokerId"] = brokerId
+                }
+                );
+        
+        public static Error SupplyIsNotInApprovedStatusError(long id , long customerId , long brokerId)
+            => Error.Create(
+                code: "Supply.SupplyIsNotInApprovedStatusError",
+                message: "عرضه در وضعیت در انتظار تایید شده قرار ندارد",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId ,
+                    ["BrokerId"] = brokerId
+                }
+                );
+        
+       public static Error SupplyRevisionIsNullOrEmptyError(long id , long customerId , long brokerId)
+            => Error.Create(
+                code: "Supply.SupplyRevisionIsNullOrEmptyError",
+                message: "موارد نیاز به اصلاح ذکر نشده",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId ,
+                    ["BrokerId"] = brokerId 
+                }
+                );
+        
+        public static Error SupplyCancelationReasonIsNullOrEmptyError(long id , long customerId , long brokerId)
+            => Error.Create(
+                code: "Supply.SupplyCancelationReasonIsNullOrEmptyError",
+                message: "دلیل کنسلی عرضه نمیتواند خالی باشد",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId ,
+                    ["BrokerId"] = brokerId 
                 }
                 );
     }
