@@ -1,4 +1,4 @@
-﻿using Barandaz.Domian.Common;
+﻿ using Barandaz.Domian.Common;
 using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Order;

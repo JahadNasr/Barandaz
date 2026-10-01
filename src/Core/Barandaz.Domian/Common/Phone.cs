@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.Framework;
+﻿using Barandaz.Domian.Customer;
+using Barandaz.Domian.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,35 +16,34 @@ namespace Barandaz.Domian.Common
 
         private Phone(string phone)
         {
+            Value = phone;
+        }
+
+        public static Result<Phone> Create(string phone)
+        {
             if (string.IsNullOrWhiteSpace(phone))
-                throw new NullReferenceException("شماره تلفن نمیتواند خالی باشد.");
+                return Result.Failure<Phone>(CommonErrors.PhoneNumberNullError());
 
             if (!phone.All(char.IsDigit))
-                throw new InvalidOperationException
-                    ("شماره تلفن فقط باید تشکیل شده از ارقام باشد و نمی تواند شامل حروف شود.");
+                return Result.Failure<Phone>(CommonErrors.PhoneNumberWrongFormatError());
 
             if (!phone.StartsWith("09") && !phone.StartsWith("98") && !phone.StartsWith("+98"))
-                throw new InvalidOperationException("شماره تلفن معتبر نمی باشد .");
+                return Result.Failure<Phone>(CommonErrors.PhoneNumberWrongFormatError());
 
             if ((phone.StartsWith("09") && phone.Length != 11) ||
                 (phone.StartsWith("98") && phone[2] != '9' && phone.Length != 12) ||
                 (phone.StartsWith("+98") && phone[3] != '9' && phone.Length != 13)
                 )
-                throw new InvalidOperationException("تعداد ارقام معتبر نمیباشد .");
+                return Result.Failure<Phone>(CommonErrors.PhoneNumberWrongFormatError());
 
             string NormalizedPhone = Normalize(phone);
             if (!IsValid(NormalizedPhone))
-                throw new InvalidOperationException("فرمت شماره تلفن نامعتبر است");
+                return Result.Failure<Phone>(CommonErrors.PhoneNumberWrongFormatError());
 
-            Value = NormalizedPhone;
+            return Result<Phone>.Success(new Phone(NormalizedPhone));
         }
 
-        public static Phone Create(string value)
-        {
-            return new Phone(value);
-        }
-
-        private string Normalize(string phone)
+        public static string Normalize(string phone)
         {
             phone = phone.Replace(" ", "");
             if (phone.StartsWith("09"))
@@ -55,7 +55,7 @@ namespace Barandaz.Domian.Common
 
         public string ToLocal(string normalPhone) => "0" + normalPhone.Substring(2);
 
-        private bool IsValid(string phone) =>
+        public static bool IsValid(string phone) =>
             phone.Length == 12 && phone.StartsWith("989") && phone.All(char.IsDigit);
         protected override IEnumerable<object?> GetEqualityComponents()
         {

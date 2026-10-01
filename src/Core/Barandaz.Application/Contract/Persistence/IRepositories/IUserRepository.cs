@@ -1,4 +1,6 @@
-﻿using Barandaz.Domian.Common;
+﻿using Barandaz.Application.Contract.Persistence.IRepositories;
+using Barandaz.Domian;
+using Barandaz.Domian.Common;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.User;
 using System;
@@ -9,11 +11,8 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.IRepositories
 {
-    public interface IUserRepository
+    public interface IUserRepository : IRepository<User.User , UserId>
     {
-        Task<Result<User.User?>> GetByIdAsync(UserId id, CancellationToken ct = default);
-        Task<Result<User.User?>> GetByPhoneNumberAsync(Phone phone, CancellationToken ct = default);
-        Task<Result<User.User?>> GetByRefrshTokenAsync(string token, CancellationToken ct = default);
-        Task<Result> AddAsync(User.User user, CancellationToken ct = default);
+        Task<User.User?> GetByPhoneNumberAsync(Phone phone, CancellationToken ct = default);
     }
 }

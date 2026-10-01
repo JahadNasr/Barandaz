@@ -7,8 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="CreditLine\" />
-    <Folder Include="EscrowAccount\" />
+    <Compile Remove="CreditLine\**" />
+    <Compile Remove="EscrowAccount\**" />
+    <EmbeddedResource Remove="CreditLine\**" />
+    <EmbeddedResource Remove="EscrowAccount\**" />
+    <None Remove="CreditLine\**" />
+    <None Remove="EscrowAccount\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Offerings\Events\" />
   </ItemGroup>
 	<ItemGroup>
