@@ -138,16 +138,5 @@ namespace Barandaz.Domian.Transactions
             LockedAt.HasValue && DateTime.UtcNow > LockedAt.Value.AddDays(SettlementWindowDays);
     }
 
-    // وضعیت‌ها با توجه به کد شما کامل‌تر شد
-    public enum TransactionStatus
-    {
-        PendingCreditCheck = 1,
-        Locked = 2,
-        Shipped = 3,
-        Settled = 4,
-        // Released = 5, // منتظر توضیح شما برای این وضعیت هستم
-        Cancelled = 6
-    }
-
 
 }

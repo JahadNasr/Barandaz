@@ -24,3 +24,4 @@ namespace Barandaz.Domian.Wallet
 
         public override string ToString() => Value.ToString();
     }
+}

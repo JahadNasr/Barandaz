@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Application.Auth.Commands.RequestOtp
 {
-    public class RequestOtpCommand : IRequest<Result<Otp>>
+    public class RequestOtpCommand : IRequest<Result>
     {
         public string PhoneNumber { get; set; }
     }

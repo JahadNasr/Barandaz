@@ -11,6 +11,7 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
     public sealed record RegisterPurchaseCommand(
         long OfferingId,
         long BuyerId,
+        long SellerId,
         decimal Quantity,
         string Currency,
         SettlementMethod SettlementMethod,

@@ -13,31 +13,50 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Application.Auth.Commands.RequestOtp
 {
-    public class RequestOtpCommandHandler : IRequestHandler<RequestOtpCommand, Result<Otp>>
+    public class RequestOtpCommandHandler : IRequestHandler<RequestOtpCommand, Result>
     {
         private readonly IUserRepository _userRepository;
         private readonly ISmsService _smsService;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IIdGenerator<long> _idGenerator;
 
-        public RequestOtpCommandHandler(IUserRepository userRepository, ISmsService smsService, IUnitOfWork unitOfWork)
+        public RequestOtpCommandHandler(
+            IUserRepository userRepository, ISmsService smsService,
+            IUnitOfWork unitOfWork , IIdGenerator<long> idGenerator)
         {
             _userRepository = userRepository;
             _smsService = smsService;
             _unitOfWork = unitOfWork;
+            _idGenerator = idGenerator;
         }
 
-        public async Task<Result<Otp>> Handle(RequestOtpCommand request, CancellationToken cancellationToken)
+        public async Task<Result> Handle(RequestOtpCommand request, CancellationToken cancellationToken)
         {
             Result<Phone> phoneRes = Phone.Create(request.PhoneNumber);
             if (!phoneRes.IsSuccess)
-                return Result.Failure<Otp>(phoneRes.Error);
+                return Result.Failure(phoneRes.Error);
+
+            User? user = await _userRepository.GetByPhoneNumberAsync(phoneRes.Value);
+            if(user is null)
+            {
+                Result<User> createUser = User.Create(UserId.From(_idGenerator.GetId()), phoneRes.Value);
+                if(!createUser.IsSuccess)
+                    return Result.Failure(createUser.Error);
+
+                user = createUser.Value;
+                await _userRepository.AddAsync(user);
+            }
+
             Otp otpCode = Otp.Generate();
+            user.SetOtp(otpCode);
             Result smsRes = await _smsService.SendOtpAsync(phoneRes.Value.Value, otpCode.Code);
 
             if (!smsRes.IsSuccess)
-                return Result.Failure<Otp>(smsRes.Error);
+                return Result.Failure(smsRes.Error);
 
-            return Result<Otp>.Success(otpCode);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return Result.Success();
         }
     }
 }

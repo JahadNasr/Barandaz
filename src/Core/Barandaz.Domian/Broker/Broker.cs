@@ -12,7 +12,6 @@ namespace Barandaz.Domian.Broker
 {
     public class Broker  : AggregateRoot<BrokerId>
     {
-        public BrokerId Id { get; private set; }
         public long UserId { get; private set; }
         public string Name { get; private set; }
         public string LastName { get; private set; }

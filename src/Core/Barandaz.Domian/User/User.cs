@@ -13,30 +13,30 @@ namespace Barandaz.Domian.User
 {
     public class User : AggregateRoot<UserId>
     {
-        public UserId Id { get; private set; }
         public Phone PhoneNumber { get; private set; }
-        public UserRole Role { get; private set; }
+        public UserRole? Role { get; private set; }
         public Otp? OtpCode { get; private set; } // کد تایید ارسال شده برای ورود
         public RefreshToken RefreshToken { get; private set; }
         public DateTime CreatedAt { get; private set; }
 
         private User() { } // برای EF Core
 
-        private User(UserId id , Phone phone , UserRole role)
+        private User(UserId id , Phone phone)
         {
             Id = id;
             PhoneNumber = phone;
-            Role = role;
             CreatedAt = DateTime.UtcNow;
         }
 
-        public static User Create(UserId id , Phone phoneNumber, UserRole role)
+        public static Result<User> Create(UserId id , Phone phoneNumber)
         {
-            var user = new User(id , phoneNumber, role);
+            var user = new User(id , phoneNumber);
             user.AddDomainEvent(new UserCreatedEvent(id.Value , phoneNumber.Value));
-            return user;
+            return Result<User>.Success(user);
         }
 
+
+        public void SetUserRole(UserRole role) => Role = role;
         public Result SetOtp(Otp otp)
         {
             OtpCode = Otp.Generate();
