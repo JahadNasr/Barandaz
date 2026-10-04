@@ -1,4 +1,5 @@
 ﻿using Barandaz.Application.Framework.Commands;
+using Barandaz.Domian.Common;
 using Barandaz.Domian.Offering;
 using System;
 using System.Collections.Generic;
@@ -10,12 +11,14 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
 {
     public record CreateOfferingCommand(
       long BrokerId,
+      long supplierId ,
       string ProductTypeName,
     int ProductId,
       decimal BasePrice,
       decimal totalWeight,
       decimal MinOrderQuantity,
       SupplyChannel Channel,
+      DateTime expiryDate ,
    int QualityStandardId ,
    string QualityGradeName ,
    int deliveryTimeInDays,

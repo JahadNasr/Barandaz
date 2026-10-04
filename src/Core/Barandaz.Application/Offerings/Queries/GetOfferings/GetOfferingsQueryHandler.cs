@@ -33,7 +33,7 @@ namespace Barandaz.Application.Offerings.Queries.GetOfferings
                 .OrderByDescending(x => x.CreatedAt)
                 .Select(x => new OfferingDto
                 {
-                    Id = x.Id,
+                    Id = x.Id.Value,
                     SupplierId = x.SupplierId,
                     SupplierBrokerId = x.SupplierBrokerId,
                     ProductType = x.ProductType.Name,

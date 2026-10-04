@@ -16,7 +16,9 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
 {
     internal sealed class RegisterPurchaseCommandHandler(
      IOfferingRepository offeringRepository,
-     ITransactionRepository transactionRepository) : ICommandHandler<RegisterPurchaseCommand, RegisterPurchaseResult>
+     ITransactionRepository transactionRepository ,
+     IIdGenerator<TransactionId> _idGenerator
+     ) : ICommandHandler<RegisterPurchaseCommand, RegisterPurchaseResult>
     {
         public async Task<Result<RegisterPurchaseResult>> Handle(RegisterPurchaseCommand cmd, CancellationToken ct)
         {
@@ -28,19 +30,22 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
             offering.Reserve(weight);
 
             var transaction = Transaction.Create(
+                id: _idGenerator.GetId() , 
                 offeringId: cmd.OfferingId,
                 buyerId: cmd.BuyerId,
                 quantity: weight.Value,
-                unitPrice: offering.BasePrice,   
-                settlementMethod: cmd.SettlementMethod,
+                unitPrice: offering.BasePrice,
                 settlementWindowDays: cmd.SettlementWindowDays,
-                brokerId: cmd.BrokerId);
+                brokerId: cmd.BrokerId ,
+                sellerId : cmd.SellerId , 
+                platformFee : cmd.PlatformFee
+                );
 
-            await transactionRepository.AddAsync(transaction, ct);
+            await transactionRepository.AddAsync(transaction.Value, ct);
 
             await offeringRepository.UpdateAsync(offering,ct);
 
-            return new RegisterPurchaseResult(transaction.Id.Value);
+            return new RegisterPurchaseResult(transaction.Value.Id.Value);
         }
     }
 }

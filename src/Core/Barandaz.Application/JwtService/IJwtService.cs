@@ -9,7 +9,7 @@ namespace Barandaz.Application.JwtService
 {
     public interface IJwtService
     {
-        string GenerateAccessToken(User user);
-        RefreshToken GenerateRefreshToken();
+        public string GenerateAccessToken(User user);
+        public Task<RefreshToken> GenerateRefreshToken(UserId id);
     }
 }

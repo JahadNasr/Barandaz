@@ -27,7 +27,7 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
         public async Task<Offering?> GetByIdAsync(long id, CancellationToken ct = default)
         {
             return await _context.Offerings
-                .FirstOrDefaultAsync(x => x.Id == id, ct);
+                .FirstOrDefaultAsync(x => x.Id.Value == id, ct);
         }
 
         public async Task<IReadOnlyList<Offering>> GetByBrokerIdAsync(long brokerId, CancellationToken ct = default)

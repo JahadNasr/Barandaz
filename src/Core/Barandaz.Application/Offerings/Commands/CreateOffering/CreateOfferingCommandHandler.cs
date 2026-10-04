@@ -46,24 +46,23 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
 
             var basePrice = Money.Create(command.BasePrice);
             var offering = Offering.Create(
-               id,
-                supplierBrokerId: command.BrokerId,
-                productType: productType,
-                basePrice:basePrice,
-               supplyChannel: command.Channel,
-                supplierId: _currentUser.UserId,
-               qualityGrade:qualityGrade,
-               totalWeight:totalWeight,
-               minimumOrderWeight: minimumOrderWeight,
-               deliveryTimeInDays:command.deliveryTimeInDays,
-               description:command.description,
-               packagingTypeId:command.PackageTypeId
+               OfferingId.From(id) ,
+               command.supplierId ,
+               command.ProductId ,
+               qualityGrade , 
+               command.PackageTypeId ,
+               totalWeight ,
+               minimumOrderWeight ,
+               basePrice , 
+               command.deliveryTimeInDays , 
+               command.Channel ,
+               productType
             );
 
          
            
             await _repository.AddAsync(offering, ct);
-            return offering.Id;
+            return offering.Id.Value;
         }
     }
 }

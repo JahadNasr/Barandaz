@@ -1,4 +1,5 @@
 ﻿using Barandaz.Application.Framework.Commands;
+using Barandaz.Domian.Common;
 using Barandaz.Domian.Transactions;
 using System;
 using System.Collections.Generic;
@@ -11,12 +12,13 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
     public sealed record RegisterPurchaseCommand(
         long OfferingId,
         long BuyerId,
-        long SellerId,
         decimal Quantity,
         string Currency,
         SettlementMethod SettlementMethod,
         int SettlementWindowDays,
-        long? BrokerId = null
+        long SellerId ,
+        Money PlatformFee ,
+        long? BrokerId = null 
     ) : ICommand<RegisterPurchaseResult>;
 
     public sealed record RegisterPurchaseResult(long TransactionId);

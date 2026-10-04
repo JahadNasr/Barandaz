@@ -50,6 +50,7 @@ namespace Barandaz.Domian.Offering
         public SupplyChannel SupplyChannel { get; private set; }
         public string? SourceReferenceId { get; private set; } // اگر از سیدکاوا بیاد
         public string? TransportType { get; private set; }
+        public ProductType ProductType { get; private set; }
 
         // وضعیت
         public OfferingStatus Status { get; private set; }
@@ -68,6 +69,7 @@ namespace Barandaz.Domian.Offering
             Money basePrice,
             int deliveryTimeInDays,
             SupplyChannel supplyChannel,
+            ProductType productType,
             DateTime? expiryDate = null,
             string? description = null,
             long? supplierBrokerId = null)
@@ -90,6 +92,7 @@ namespace Barandaz.Domian.Offering
             CreatedAt = DateTime.UtcNow;
             Status = OfferingStatus.Draft;
             IsDeleted = false;
+            ProductType = productType;
 
             AddDomainEvent(new OfferingCreatedEvent(Id, SupplierId, TotalWeight, BasePrice));
         }
@@ -105,6 +108,7 @@ namespace Barandaz.Domian.Offering
             Money basePrice,
             int deliveryTimeInDays,
             SupplyChannel supplyChannel,
+            ProductType productType,
             DateTime? expiryDate = null,
             string? description = null,
             long? supplierBrokerId = null)
@@ -120,6 +124,7 @@ namespace Barandaz.Domian.Offering
                 basePrice,
                 deliveryTimeInDays,
                 supplyChannel,
+                productType,
                 expiryDate,
                 description,
                 supplierBrokerId);

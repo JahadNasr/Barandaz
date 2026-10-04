@@ -99,7 +99,7 @@ namespace Barandaz.Application.Offerings.Queries.SearchOfferings
         .Take(request.PageSize)
         .Select(x => new OfferingListItemDto
         {
-            Id = x.Id,
+            Id = x.Id.Value,
             SupplierId = x.SupplierId,
             SupplierBrokerId = x.SupplierBrokerId,
             ProductType = x.ProductType.Name,

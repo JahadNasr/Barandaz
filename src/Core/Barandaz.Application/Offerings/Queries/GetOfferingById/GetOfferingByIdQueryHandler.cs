@@ -26,13 +26,12 @@ namespace Barandaz.Application.Offerings.Queries.GetOfferingById
         {
             var offering = await _context.Set<Domian.Offering.Offering>()
            .AsNoTracking()
-           .Where(x => x.Id == request.Id && !x.IsDeleted)
+           .Where(x => x.Id.Value == request.Id && !x.IsDeleted)
            .Select(x => new OfferingDto
            {
-               Id = x.Id,
+               Id = x.Id.Value,
                SupplierId = x.SupplierId,
                SupplierBrokerId = x.SupplierBrokerId,
-               ProductType = x.ProductType.Name,
                QualityGrade = x.QualityGrade.GradeName,
                PackagingTypeId = x.PackagingTypeId,
                TotalWeight = x.TotalWeight.Value,
