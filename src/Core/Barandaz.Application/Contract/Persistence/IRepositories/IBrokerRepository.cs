@@ -1,4 +1,5 @@
 ﻿using Barandaz.Domian.Broker;
+using Barandaz.Domian.Framework;
 using Barandaz.Domian.User;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,6 @@ namespace Barandaz.Application.Contract.Persistence.IRepositories
 {
     public interface IBrokerRepository : IRepository<Broker , BrokerId>
     {
-        Task<Broker> GetByUserIdAsync(long userId , CancellationToken ct);
+        Task<Result<Domian.Broker.Broker>> GetByUserIdAsync(long userId , CancellationToken ct);
     }
 }

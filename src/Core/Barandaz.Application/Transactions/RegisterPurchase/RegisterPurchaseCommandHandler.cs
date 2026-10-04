@@ -17,7 +17,7 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
     internal sealed class RegisterPurchaseCommandHandler(
      IOfferingRepository offeringRepository,
      ITransactionRepository transactionRepository ,
-     IIdGenerator<TransactionId> _idGenerator
+     IIdGenerator<long> _idGenerator
      ) : ICommandHandler<RegisterPurchaseCommand, RegisterPurchaseResult>
     {
         public async Task<Result<RegisterPurchaseResult>> Handle(RegisterPurchaseCommand cmd, CancellationToken ct)
@@ -30,7 +30,7 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
             offering.Reserve(weight);
 
             var transaction = Transaction.Create(
-                id: _idGenerator.GetId() , 
+                id: TransactionId.From(_idGenerator.GetId()) , 
                 offeringId: cmd.OfferingId,
                 buyerId: cmd.BuyerId,
                 quantity: weight.Value,

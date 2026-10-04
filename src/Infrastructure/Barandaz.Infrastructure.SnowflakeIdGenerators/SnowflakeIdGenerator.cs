@@ -1,20 +1,10 @@
 ﻿using IdGen;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Emit;
-using System.Text;
-using System.Threading.Tasks;
+using Barandaz.Application.Contract;
 
-namespace Barandaz.Infrastructure.SnowflakeIdGenerators
+namespace Barandaz.Infrastructure.SnowflakeIdGenerators;
+
+public class SnowflakeIdGenerator(IdGenerator generator)
+    : IIdGenerator<long>
 {
-    public class SnowflakeIdGenerator(IdGenerator generator) : Barandaz.Application.Contract.IIdGenerator<long>
-    {
-        private readonly IdGenerator _generator = generator;
-
-        public long GetId()
-        {
-            return _generator.CreateId();
-        }
-    }
+    public long GetId() => generator.CreateId();
 }

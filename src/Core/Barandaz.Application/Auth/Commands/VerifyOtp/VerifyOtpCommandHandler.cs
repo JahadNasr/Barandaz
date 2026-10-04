@@ -52,7 +52,7 @@ namespace Barandaz.Application.Auth.Commands.VerifyOtp
                 return Result<AuthResponseDto>.Failure<AuthResponseDto>(otpVerifyRes.Error);
 
             string accessToken = _jwtService.GenerateAccessToken(user);
-            RefreshToken refreshToken = _jwtService.GenerateRefreshToken();
+            RefreshToken refreshToken = await _jwtService.GenerateRefreshToken(user.Id);
             user.SetRefreshToken(refreshToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

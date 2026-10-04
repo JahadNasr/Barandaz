@@ -15,7 +15,7 @@ namespace Barandaz.Application.JwtService
                 message: "رفرش توکن هنوز منقضی نشده است.",
                 details: new Dictionary<string, object>
                 {
-                    ["UserId"] = userId;
+                    ["UserId"] = userId
                 });
     }
 }

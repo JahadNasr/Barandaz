@@ -1,5 +1,8 @@
 ﻿using Barandaz.Application.Contract.Persistence;
+using Barandaz.Domian.Broker;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Offering;
+using Barandaz.Domian.User;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -14,6 +17,9 @@ namespace Barandaz.Infrastructure.SqlServer.Shared
         public BarandazDbContext(DbContextOptions<BarandazDbContext> options) : base(options) { }
 
         public DbSet<Offering> Offerings => Set<Offering>();
+        public DbSet<User> Users => Set<User>();
+        public DbSet<Barandaz.Domian.Customer.Customer> Customers => Set<Barandaz.Domian.Customer.Customer>();
+        public DbSet<Domian.Broker.Broker> Brokers => Set<Domian.Broker.Broker>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
