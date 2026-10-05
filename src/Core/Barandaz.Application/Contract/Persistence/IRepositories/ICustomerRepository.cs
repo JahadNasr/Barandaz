@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Application.IRepositories
 {
-    public interface ICustomerRepository : IRepository<Customer , CustomerId>
+    public interface ICustomerRepository : IRepository<Domian.Customer.Customer , CustomerId>
     {
-        Task<Result<Customer>> GetByUserIdAsync(long userId, CancellationToken ct = default);
+        Task<Domian.Customer.Customer> GetByUserIdAsync(long userId, CancellationToken ct = default);
     }
 }
