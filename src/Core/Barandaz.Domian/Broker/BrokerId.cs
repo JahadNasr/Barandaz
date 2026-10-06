@@ -17,7 +17,7 @@ namespace Barandaz.Domian.Broker
         public static BrokerId From(long value)
         {
             if (value <= 0)
-                throw new DomainValidationException(ErrorCodes.InvalidId, "OrderId must be positive.");
+                throw new DomainValidationException(ErrorCodes.InvalidId, "BrokerId must be positive.");
             return new BrokerId(value);
         }
 

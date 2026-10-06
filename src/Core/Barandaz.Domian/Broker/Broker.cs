@@ -1,7 +1,10 @@
 ﻿using Barandaz.Domian.Broker.Events;
+using Barandaz.Domian.Common;
 using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
+using Barandaz.Domian.Supply;
 using Barandaz.Domian.User;
+using Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,70 +18,173 @@ namespace Barandaz.Domian.Broker
         public long UserId { get; private set; }
         public string Name { get; private set; }
         public string LastName { get; private set; }
-        public SignStatus SignStatus { get; private set; }
+        public string FatherName { get; private set; }
         public NationalCode NationalCode { get; private set; }
-        public string ContractFileUrl { get; private set; }
-        public DateTime? ContractSignedAt { get; private set; }
+        public Phone PhoneNumber { get; private set; }
+        public string LandlinePhone { get; private set; } // تلفن ثابت
+        public Address Address { get; private set; }
+        public BrokerNatualStatus BrokerNatualStatus { get; private set; }
         public DateTime CreatedAt { get; private set; }
+        public DateTime BornDate { get; private set; }
 
-        private Broker(BrokerId id , long userId, string name, NationalCode nationalCode,
-                   string contractFileUrl, string lastName)
+        // Supplies
+        private readonly List<Supply.Supply> _supplies;
+        public IReadOnlyCollection<Supply.Supply> Supplies => _supplies.AsReadOnly();
+
+        // Credit
+        public Broker_Credit BrokerCredit { get; private set; }
+
+        private Broker
+        (
+            BrokerId id,
+            long userId , 
+            string name , 
+            string lastName , 
+            string fatherName , 
+            NationalCode nationalCode , 
+            Phone phoneNumber , 
+            string landlinePhone , 
+            Address address , 
+            BrokerNatualStatus brokerNatualStatus,  
+            DateTime bornDate
+        )
         {
             Id = id;
             UserId = userId;
             Name = name;
             LastName = lastName;
+            FatherName = fatherName;
             NationalCode = nationalCode;
-            ContractFileUrl = contractFileUrl;
+            PhoneNumber = phoneNumber;
+            LandlinePhone = landlinePhone;
+            Address = address;
+            BrokerNatualStatus = brokerNatualStatus;
+            BornDate = bornDate;
             CreatedAt = DateTime.UtcNow;
-            SignStatus = SignStatus.PendingToSign;
+
+            _supplies = new List<Supply.Supply>();
         }
 
-        public static Broker Register(BrokerId id, long userId, string name, NationalCode nationalCode,
-                   string contractFileUrl, string lastName)
+        public static Result<Broker> Register
+        (
+            BrokerId id,
+            long userId,
+            string name,
+            string lastName,
+            string fatherName,
+            NationalCode nationalCode,
+            Phone phoneNumber,
+            string landlinePhone,
+            Address address,
+            BrokerNatualStatus brokerNatualStatus,
+            DateTime bornDate
+        )
         {
             if (id is null)
-                throw new NullReferenceException("شناسه کارگزار نا معتبر");
+                return Result.Failure<Broker>(BrokerErrors.BrokerIdNullError());
+
             if (userId <= 0)
-                throw new InvalidOperationException("شناسه کاربری نا معتبر");
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(lastName))
-                throw new NullReferenceException("نام و نام خانوادگی نمی توانند خالی باشند");
+                return Result.Failure<Broker>(BrokerErrors.BrokerUserIdNullError());
+
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(lastName) || string.IsNullOrWhiteSpace(fatherName))
+                return Result.Failure<Broker>(BrokerErrors.BrokerNameNullError());
+
             if(nationalCode is null)
-                throw new NullReferenceException("کد ملی نا معتبر");
-            if (string.IsNullOrWhiteSpace(contractFileUrl))
-                throw new NullReferenceException("ادرس فایل قراداد معتبر نمی باشد");
+                return Result.Failure<Broker>(BrokerErrors.BrokerNationalCodeNullError());
 
-            Broker broker = new Broker(id, userId, name, nationalCode, contractFileUrl, lastName);
+            if(phoneNumber is null || string.IsNullOrWhiteSpace(landlinePhone))
+                return Result.Failure<Broker>(BrokerErrors.BrokerPhoneNumberNullError());
+
+            if(address is null)
+                return Result.Failure<Broker>(BrokerErrors.BrokerAddressNullError());
+
+            if(bornDate > DateTime.UtcNow)
+                return Result.Failure<Broker>(BrokerErrors.BrokerBorndateInvalidError());
+
+
+            Broker broker = new Broker(id, userId, name, lastName , fatherName ,
+                nationalCode, phoneNumber , landlinePhone , address , brokerNatualStatus , bornDate);
             broker.AddDomainEvent(new BrokerCreatedEvnt(id.Value , userId));
-            return broker;
+            return Result<Broker>.Success(broker);
         }
 
-        public Result SignContract()
-        {
-            if (SignStatus is not SignStatus.PendingToSign)
-                return Result.Failure(BrokerErrors.NotInPendingToSignStatusError(Id.Value, UserId));
-            SignStatus = SignStatus.Signed;
-            AddDomainEvent(new ContractSignedEvent(Id.Value , UserId , ContractFileUrl));
-            return Result.Success();
-        }
+        //public Result SignContract()
+        //{
+        //    if (SignStatus is not SignStatus.PendingToSign)
+        //        return Result.Failure(BrokerErrors.NotInPendingToSignStatusError(Id.Value, UserId));
+        //    SignStatus = SignStatus.Signed;
+        //    AddDomainEvent(new ContractSignedEvent(Id.Value , UserId , ContractFileUrl));
+        //    return Result.Success();
+        //}
         
-        public Result ApproveContract()
-        {
-            if (SignStatus is not SignStatus.Signed)
-                return Result.Failure(BrokerErrors.NotInSignedStatusError(Id.Value, UserId));
-            SignStatus = SignStatus.ApproveSign;
-            AddDomainEvent(new ContractApprovedEvent(Id.Value , UserId , ContractFileUrl));
-            return Result.Success();
-        }
+        //public Result ApproveContract()
+        //{
+        //    if (SignStatus is not SignStatus.Signed)
+        //        return Result.Failure(BrokerErrors.NotInSignedStatusError(Id.Value, UserId));
+        //    SignStatus = SignStatus.ApproveSign;
+        //    AddDomainEvent(new ContractApprovedEvent(Id.Value , UserId , ContractFileUrl));
+        //    return Result.Success();
+        //}
         
-        public Result RejectContract()
+        //public Result RejectContract()
+        //{
+        //    if (SignStatus is not SignStatus.Signed)
+        //        return Result.Failure(BrokerErrors.NotInSignedStatusError(Id.Value, UserId));
+        //    SignStatus = SignStatus.RejectSign;
+        //    AddDomainEvent(new ContractSignedEvent(Id.Value , UserId , ContractFileUrl));
+        //    return Result.Success();
+        //}
+
+
+        public Result AddSupply(Supply.Supply supply)
         {
-            if (SignStatus is not SignStatus.Signed)
-                return Result.Failure(BrokerErrors.NotInSignedStatusError(Id.Value, UserId));
-            SignStatus = SignStatus.RejectSign;
-            AddDomainEvent(new ContractSignedEvent(Id.Value , UserId , ContractFileUrl));
+            if (supply is null)
+                return Result.Failure(BrokerErrors.SupplyNullError(Id.Value));
+
+            if (supply.SupplyStatus is not SupplyStatus.Draft)
+                return Result.Failure(SupplyErrors.SupplyIsNotInDraftStatusError(supply.Id.Value, supply.CustomerId));
+            supply.SelectBroker(Id.Value);
+            _supplies.Add(supply);
+
+            AddDomainEvent(new SupplyAddedToBrokerListEvent(Id.Value, supply.Id.Value));
             return Result.Success();
         }
 
+        public Result RejectSupply(long supplyId , string rejectReason)
+        {
+            if (supplyId <= 0)
+                return Result.Failure(BrokerErrors.SupplyNullError(Id.Value));
+
+            Supply.Supply? supply = _supplies.FirstOrDefault(x => x.Id.Value == supplyId);
+
+            if(supply is null)
+                return Result.Failure(BrokerErrors.SupplyNullError(Id.Value));
+
+            if (supply.SupplyStatus is not SupplyStatus.PendingBrokerApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(supply.Id.Value, supply.CustomerId));
+            supply.RejectedByBroker(rejectReason);
+            _supplies.Remove(supply);
+
+            AddDomainEvent(new SupplyRejectedByBrokerEvent(Id.Value, supply.Id.Value));
+            return Result.Success();
+        }
+
+        public Result SendSupplyToRevision(long supplyId , string revisionNeeds)
+        {
+            if (supplyId <= 0)
+                return Result.Failure(BrokerErrors.SupplyNullError(Id.Value));
+
+            Supply.Supply? supply = _supplies.FirstOrDefault(x => x.Id.Value == supplyId);
+
+            if(supply is null)
+                return Result.Failure(BrokerErrors.SupplyNullError(Id.Value));
+
+            if (supply.SupplyStatus is not SupplyStatus.PendingBrokerApproval)
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(supply.Id.Value, supply.CustomerId));
+            supply.RequestRevision(revisionNeeds);
+
+            AddDomainEvent(new SupplySendToRevisionByBrokerEvent(Id.Value, supply.Id.Value , revisionNeeds));
+            return Result.Success();
+        }
     }
 }

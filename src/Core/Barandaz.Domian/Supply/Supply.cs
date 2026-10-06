@@ -13,7 +13,7 @@ namespace Barandaz.Domian.Supply
     public class Supply : AggregateRoot<SupplyId>
     {
         public long CustomerId { get; private set; }
-        public long BrokerId { get; private set; }
+        public long? BrokerId { get; private set; }
         public SupplyStatus SupplyStatus { get; private set; }
         public Address DeliveryLocation { get; private set; }
         public DateTime DeliveryDeadline { get; set; } // مهلت تحویل بار

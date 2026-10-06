@@ -9,23 +9,29 @@ namespace Barandaz.Domian.Common
 {
     public sealed class Address : ValueObject
     {
-        public string Value { get;}
+        public string HomeAddress { get;}
+        public string Province { get;}
+        public string City { get;}
 
-        private Address(string value)
+        private Address(string address , string province , string city)
         {
-            Value = value;
+            HomeAddress = address;
+            Province = province;
+            City = city;
         }
 
-        public static Address Create(string value)
+        public static Address Create(string address , string province , string city)
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(province) || string.IsNullOrWhiteSpace(city))
                 throw new NullReferenceException("ادرس نا معتبر");
-            return new Address(value);
+            return new Address(address , province , city);
         }
 
         protected override IEnumerable<object?> GetEqualityComponents()
         {
-            yield return Value;
+            yield return HomeAddress ;
+            yield return Province ;
+            yield return City ;
         }
     }
 }

@@ -66,6 +66,7 @@ namespace Barandaz.Application.Customer.Commands.RegisterCustomer
             if (!res.IsSuccess)
                 return Result.Failure(res.Error);
             customer = res.Value;
+            user.SetUserRole(UserRole.Customer);
             await _customerRepository.AddAsync(customer , ct);
             await _unitOfWork.SaveChangesAsync(ct);
 

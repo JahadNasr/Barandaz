@@ -28,5 +28,80 @@ namespace Barandaz.Domian.Broker
                     ["Id"] = id,
                     ["UserId"] = userId
                 });
+
+        public static Error BrokerIdNullError()
+            => Error.Create(
+                code: "Broker.BrokerIdNullError",
+                message: "شناسه نامعتبر است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "BrokerId null"
+                });
+
+        public static Error BrokerUserIdNullError()
+            => Error.Create(
+                code: "Broker.BrokerUserIdNullError",
+                message: "شناسه کاربری نامعتبر است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "UserId null"
+                });
+
+        public static Error BrokerNameNullError()
+            => Error.Create(
+                code: "Broker.BrokerNameNullError",
+                message: "نام، نام خانوادگی ای نام پدر نا معتبر است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Name null"
+                });
+
+        public static Error BrokerNationalCodeNullError()
+            => Error.Create(
+                code: "Broker.BrokerNationalCodeNullError",
+                message: "کد ملی نا معتبر",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "National code null"
+                });
+
+        public static Error BrokerPhoneNumberNullError()
+            => Error.Create(
+                code: "Broker.BrokerPhoneNumberNullError",
+                message: "تلفن نا معتبر",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Phone null"
+                });
+
+        public static Error BrokerAddressNullError()
+            => Error.Create(
+                code: "Broker.BrokerAddressNullError",
+                message: "ادرس نا معتبر",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Address null"
+                });
+
+        public static Error BrokerBorndateInvalidError()
+            => Error.Create(
+                code: "Broker.BrokerBorndateInvalidError",
+                message: "تاریخ تولد نا معتبر",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Invalid born date"
+                });
+
+        public static Error SupplyNullError(long brokerId)
+            => Error.Create(
+                code: "Broker.SupplyNullError",
+                message: "عرضه نا معتبر است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "ISupply null",
+                    ["BrokerId"] =  brokerId
+                });
+
+        
     }
 }
