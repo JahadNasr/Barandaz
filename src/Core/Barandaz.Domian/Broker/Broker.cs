@@ -4,6 +4,7 @@ using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Supply;
 using Barandaz.Domian.User;
+using Barandaz.Domian.Validity;
 using Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit;
 using System;
 using System.Collections.Generic;
@@ -33,6 +34,8 @@ namespace Barandaz.Domian.Broker
 
         // Credit
         public Broker_Credit BrokerCredit { get; private set; }
+
+        private Broker() { }
 
         private Broker
         (
@@ -185,6 +188,45 @@ namespace Barandaz.Domian.Broker
 
             AddDomainEvent(new SupplySendToRevisionByBrokerEvent(Id.Value, supply.Id.Value , revisionNeeds));
             return Result.Success();
+        }
+
+        public Result CreateCredit(BrokerCreditId creditId , Money credit)
+        {
+            if (BrokerCredit is not null)
+                return Result.Failure(BrokerErrors.CreditAlreadyCreatedError(Id.Value, BrokerCredit.Id.Value));
+            if (creditId is null)
+                return Result.Failure(BrokerErrors.BrokerCreditIdNullError(Id.Value));
+            if(credit is null)
+                return Result.Failure(BrokerErrors.InvalidMoneyError(Id.Value));
+
+            Result<Broker_Credit> result = Broker_Credit.Create(creditId, Id.Value, credit);
+            if (!result.IsSuccess)
+                return result;
+            BrokerCredit = result.Value;
+            AddDomainEvent(new BrokerCreditCreatedEvent(Id.Value, creditId.Value, credit.Amount));
+            return Result.Success();
+        }
+
+        public Result IncreaseCredit(Money amount)
+        {
+            if (amount is null)
+                return Result.Failure(BrokerErrors.InvalidMoneyError(Id.Value));
+            if(BrokerCredit is null)
+                return Result.Failure(BrokerErrors.BrokerCreditNotCreatedError(Id.Value));
+
+            Result result = BrokerCredit.IncreaseTotalCredit(amount);
+            return result;
+        }
+
+        public Result DecreaseCredit(Money amount)
+        {
+            if (amount is null)
+                return Result.Failure(BrokerErrors.InvalidMoneyError(Id.Value));
+            if(BrokerCredit is null)
+                return Result.Failure(BrokerErrors.BrokerCreditNotCreatedError(Id.Value));
+
+            Result result = BrokerCredit.DecreaseTotalCredit(amount);
+            return result;
         }
     }
 }

@@ -98,7 +98,48 @@ namespace Barandaz.Domian.Broker
                 message: "عرضه نا معتبر است",
                 details: new Dictionary<string, object>
                 {
-                    ["Error"] = "ISupply null",
+                    ["Error"] = "Supply null",
+                    ["BrokerId"] =  brokerId
+                });
+
+        public static Error InvalidMoneyError(long brokerId)
+            => Error.Create(
+                code: "Broker.InvalidMoneyError",
+                message: "مبلغ نا معتبر است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Money null",
+                    ["BrokerId"] =  brokerId
+                });
+
+        public static Error CreditAlreadyCreatedError(long brokerId , long creditId)
+            => Error.Create(
+                code: "Broker.CreditAlreadyCreatedError",
+                message: "اعتبار کارگزار قبلا ساخته شده است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Money null",
+                    ["BrokerId"] =  brokerId,
+                    ["CreditId"] =  creditId
+                });
+
+        public static Error BrokerCreditIdNullError(long brokerId)
+            => Error.Create(
+                code: "Broker.BrokerCreditIdNullError",
+                message: "شناسه اعتبار نا معتبر",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Money null",
+                    ["BrokerId"] =  brokerId
+                });
+
+        public static Error BrokerCreditNotCreatedError(long brokerId)
+            => Error.Create(
+                code: "Broker.BrokerCreditNullError",
+                message: "اعتبار کارگزار هنوز ساخته نشده است",
+                details: new Dictionary<string, object>
+                {
+                    ["Error"] = "Money null",
                     ["BrokerId"] =  brokerId
                 });
 

@@ -9,9 +9,9 @@ namespace Barandaz.Application.Customer.Commands
 {
     public static class CustomerErrors
     {
-        public static Error RegisterRequestNullError() =>
+        public static Error RequestNullError() =>
             Error.Create(
-                code : "RegisterCustomer.RegisterRequestNullError" , 
+                code : "RegisterCustomer.RequestNullError" , 
                 message : "در خواست نا معتبر" , 
                 new Dictionary<string, object>
                 {
@@ -58,5 +58,75 @@ namespace Barandaz.Application.Customer.Commands
                     ["CustomerId"] = customerId
                 }
             );
+
+        public static Error InvalidIdError() =>
+            Error.Create(
+                code : "RegisterCustomer.InvalidIdError", 
+                message : "شناسه نا معتبر" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Invalid id"
+                }
+            );
+
+        public static Error InvalidMinOrderError() =>
+            Error.Create(
+                code : "RegisterCustomer.InvalidMinOrderError", 
+                message : "حداقل سفارش باید بیش از صفر باشد" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Invalid min order"
+                }
+            );
+
+        public static Error InvalidExpireDateError() =>
+            Error.Create(
+                code : "RegisterCustomer.InvalidExpireDateError", 
+                message : "تاریخ انقضای نا معتبر" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Invalid expiration date"
+                }
+            );
+
+        public static Error InvalidDeliveryDateError() =>
+            Error.Create(
+                code : "RegisterCustomer.InvalidDeliveryDateError", 
+                message : "تاریخ تحویل نا معتبر" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Invalid delivery date"
+                }
+            );
+
+        public static Error CustomerNotFoundError() =>
+            Error.Create(
+                code : "RegisterCustomer.CustomerNotFoundError", 
+                message : "مشتری پیدا نشد" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "customer not found"
+                }
+        );
+
+        public static Error CustomerNotApprovedError(long customerId) =>
+            Error.Create(
+                code : "RegisterCustomer.CustomerNotApprovedError", 
+                message : "مشتری هنوز توسط مدیر تایید نشده است" , 
+                new Dictionary<string, object>
+                {
+                    ["CustomerId"] = customerId
+                }
+        );
+
+        public static Error SupplyAlreadyExistError(long supplyId) =>
+            Error.Create(
+                code : "RegisterCustomer.SupplyAlreadyExistError", 
+                message : "چنین عرضه ای قبلا ثبت شده است" , 
+                new Dictionary<string, object>
+                {
+                    ["SupplyId"] = supplyId
+                }
+        );
     }
 }

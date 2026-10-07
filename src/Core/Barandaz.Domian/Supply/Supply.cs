@@ -16,6 +16,7 @@ namespace Barandaz.Domian.Supply
         public long? BrokerId { get; private set; }
         public SupplyStatus SupplyStatus { get; private set; }
         public Address DeliveryLocation { get; private set; }
+        public string Description { get; private set; } // توضیخات مربوط به محصولات و نحوه عرضه
         public DateTime DeliveryDeadline { get; set; } // مهلت تحویل بار
         public decimal MinOrder { get; private set; }
         public DateTime ExpireAt { get; private set; } // تاریخ انقضای عرضه
@@ -37,9 +38,11 @@ namespace Barandaz.Domian.Supply
             SupplyId id , 
             long customerId,
             decimal minOrder , 
+            string description,
             int expireMonthsCount, // تعداد ماه ها تا انقضا
             int deliveryMonthsCount, //تعداد ماه ها تا تحویل
-            Address deliveryLocation
+            Address deliveryLocation , 
+            List<SupplyItem> items
 
             ) 
         {
@@ -51,15 +54,19 @@ namespace Barandaz.Domian.Supply
             MinOrder = minOrder;
             CreatedAt = DateTime.UtcNow;
             DeliveryLocation = deliveryLocation;
+            _items = items;
+            Description = description;
         }
 
         public static Result<Supply> Create(
             SupplyId id,
             long customerId,
             decimal minOrder,
+            string description , 
             int expireMonthsCount, 
             int deliveryMonthsCount, 
-            Address deliveryLocation
+            Address deliveryLocation , 
+            List<SupplyItem> items
         )
         {
             if(id is null || customerId <= 0)
@@ -68,8 +75,12 @@ namespace Barandaz.Domian.Supply
                 return Result.Failure<Supply>(SupplyErrors.SupplyQuantityNegativeError());
             if(deliveryLocation is null)
                 return Result.Failure<Supply>(SupplyErrors.SupplyAddressNullError());
+            if (items is null || !items.Any())
+                return Result.Failure<Supply>(SupplyErrors.SupplyItemNullError(id.Value, customerId));
+            if (string.IsNullOrWhiteSpace(description))
+                return Result.Failure<Supply>(SupplyErrors.SupplyDescriptionEmptyError(id.Value, customerId));
 
-            Supply supply = new Supply(id, customerId, minOrder, expireMonthsCount, deliveryMonthsCount, deliveryLocation);
+            Supply supply = new Supply(id, customerId, minOrder, description , expireMonthsCount, deliveryMonthsCount, deliveryLocation , items);
             supply.AddDomainEvent(new SupplyCreatedEvent(id.Value, customerId));
             return Result.Success(supply);
         }
@@ -121,7 +132,7 @@ namespace Barandaz.Domian.Supply
                 return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(Id.Value , CustomerId));
 
             SupplyStatus = SupplyStatus.PendingBankApproval;
-            AddDomainEvent(new SupplyApprovedByrokerEvent(Id.Value, CustomerId, BrokerId));
+            AddDomainEvent(new SupplyApprovedByrokerEvent(Id.Value, CustomerId, BrokerId.Value));
             return Result.Success();
         }
         
@@ -132,7 +143,7 @@ namespace Barandaz.Domian.Supply
 
             SupplyStatus = SupplyStatus.RejectedByBroker;
             RejectionReason = reason;
-            AddDomainEvent(new SupplyRejectedByBrokerEvent(Id.Value, CustomerId, BrokerId , reason));
+            AddDomainEvent(new SupplyRejectedByBrokerEvent(Id.Value, CustomerId, BrokerId.Value , reason));
             return Result.Success();
         }
 
@@ -141,51 +152,51 @@ namespace Barandaz.Domian.Supply
             if (SupplyStatus is not SupplyStatus.PendingBrokerApproval)
                 return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBrokerApprovalStatusError(Id.Value, CustomerId));
             if (string.IsNullOrWhiteSpace(revision))
-                return Result.Failure(SupplyErrors.SupplyRevisionIsNullOrEmptyError(Id.Value , CustomerId , BrokerId));
+                return Result.Failure(SupplyErrors.SupplyRevisionIsNullOrEmptyError(Id.Value , CustomerId , BrokerId.Value));
 
             SupplyStatus = SupplyStatus.NeedsRevision;
             RevisionNotes = revision;
-            AddDomainEvent(new SupplyRevisionNeedsByBrokerEvent(Id.Value, CustomerId, BrokerId, revision));
+            AddDomainEvent(new SupplyRevisionNeedsByBrokerEvent(Id.Value, CustomerId, BrokerId.Value, revision));
             return Result.Success();
         }
 
         public Result ApprovedByBank()
         {
             if (SupplyStatus is not SupplyStatus.PendingBankApproval)
-                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId));
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId.Value));
 
             SupplyStatus = SupplyStatus.Approved;
-            AddDomainEvent(new SupplyApprovedByBankEvent(Id.Value, CustomerId, BrokerId));
+            AddDomainEvent(new SupplyApprovedByBankEvent(Id.Value, CustomerId, BrokerId.Value));
             return Result.Success();
         }
         
         public Result ApprovedByBank(string reason)
         {
             if (SupplyStatus is not SupplyStatus.PendingBankApproval)
-                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId));
+                return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId.Value));
 
             SupplyStatus = SupplyStatus.RejectedByBank;
-            AddDomainEvent(new SupplyRejectedByBankEvent(Id.Value, CustomerId, BrokerId , reason));
+            AddDomainEvent(new SupplyRejectedByBankEvent(Id.Value, CustomerId, BrokerId.Value , reason));
             return Result.Success();
         }
 
         public Result Cancel(string cancelationReason)
         {
             if (string.IsNullOrWhiteSpace(cancelationReason))
-                return Result.Failure(SupplyErrors.SupplyCancelationReasonIsNullOrEmptyError(Id.Value, CustomerId, BrokerId));
+                return Result.Failure(SupplyErrors.SupplyCancelationReasonIsNullOrEmptyError(Id.Value, CustomerId, BrokerId.Value));
 
             SupplyStatus = SupplyStatus.Cancelled;
-            AddDomainEvent(new SupplyCanceledEvent(Id.Value, CustomerId, BrokerId, cancelationReason));
+            AddDomainEvent(new SupplyCanceledEvent(Id.Value, CustomerId, BrokerId.Value, cancelationReason));
             return Result.Success();
         }
 
         public Result OnBoard()
         {
             if (SupplyStatus is not SupplyStatus.Approved)
-                return Result.Failure(SupplyErrors.SupplyIsNotInApprovedStatusError(Id.Value , CustomerId , BrokerId));
+                return Result.Failure(SupplyErrors.SupplyIsNotInApprovedStatusError(Id.Value , CustomerId , BrokerId.Value));
 
             SupplyStatus = SupplyStatus.OnBoard;
-            AddDomainEvent(new SupplyOnboardEvent(Id.Value, CustomerId, BrokerId));
+            AddDomainEvent(new SupplyOnboardEvent(Id.Value, CustomerId, BrokerId.Value));
             return Result.Success();
         }
     }

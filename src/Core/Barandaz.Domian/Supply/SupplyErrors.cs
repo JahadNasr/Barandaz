@@ -128,5 +128,27 @@ namespace Barandaz.Domian.Supply
                     ["BrokerId"] = brokerId 
                 }
                 );
+
+        public static Error SupplyItemsNullError(long id , long customerId , long brokerId)
+            => Error.Create(
+                code: "Supply.SupplyItemsNullError",
+                message: "هیچ محصولی برای عرضه انتخاب نشده است",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId ,
+                    ["BrokerId"] = brokerId 
+                }
+                );
+        public static Error SupplyDescriptionEmptyError(long id , long customerId)
+            => Error.Create(
+                code: "Supply.SupplyItemsNullError",
+                message: "توضیخات مربوط به عرضه نمیتواند خالی باشد",
+                details: new Dictionary<string, object>()
+                {
+                    ["Id"] = id ,
+                    ["CustomerId"] = customerId 
+                }
+                );
     }
 }

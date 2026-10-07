@@ -9,5 +9,7 @@ namespace Barandaz.Application.Contract
     public interface IUnitOfWork
     {
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+        Task BeginTransactionAsync(CancellationToken ct);
+        Task CommitTransactionAsync(CancellationToken ct);
     }
 }

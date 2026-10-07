@@ -35,7 +35,7 @@ namespace Barandaz.Application.Customer.Commands.RegisterCustomer
         async Task<Result> IRequestHandler<RegisterCustomerCommand, Result>.Handle(RegisterCustomerCommand request, CancellationToken ct)
         {
             if (request == null)
-                return Result.Failure(CustomerErrors.RegisterRequestNullError());
+                return Result.Failure(CustomerErrors.RequestNullError());
 
             User? user = await _userRepository.GetByIdAsync(UserId.From(request.UserId));
             if (user is null)

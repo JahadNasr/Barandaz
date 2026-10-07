@@ -20,6 +20,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared
         public DbSet<User> Users => Set<User>();
         public DbSet<Barandaz.Domian.Customer.Customer> Customers => Set<Barandaz.Domian.Customer.Customer>();
         public DbSet<Domian.Broker.Broker> Brokers => Set<Domian.Broker.Broker>();
+        public DbSet<Domian.Supply.Supply> Supplies => Set<Domian.Supply.Supply>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

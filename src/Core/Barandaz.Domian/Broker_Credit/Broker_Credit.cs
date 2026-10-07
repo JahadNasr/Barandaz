@@ -16,7 +16,7 @@ namespace Barandaz.Domian.Validity
 
     namespace Barandaz.Domian.Broker_Credit
     {
-        public class Broker_Credit : AggregateRoot<BrokerCreditId>
+        public class Broker_Credit : Entity<BrokerCreditId>
         {
             public long BrokerId { get; private set; }
             public Money TotalCredit { get; private set; } = default!;
@@ -33,9 +33,9 @@ namespace Barandaz.Domian.Validity
             public Money AvailableCredit =>
                 Money.Create(TotalCredit.Amount - LockedCredit.Amount , TotalCredit.Currency);
 
-            private BrokerCredit() { }
+            private Broker_Credit() { }
 
-            private BrokerCredit(BrokerCreditId id, long brokerId, Money totalCredit)
+            private Broker_Credit(BrokerCreditId id, long brokerId, Money totalCredit)
             {
                 Id = id;
                 BrokerId = brokerId;
@@ -45,22 +45,18 @@ namespace Barandaz.Domian.Validity
                 UpdatedAt = DateTime.UtcNow;
             }
 
-            public static Result<BrokerCredit> Create(BrokerCreditId id, long brokerId, Money totalCredit)
+            public static Result<Broker_Credit> Create(BrokerCreditId id, long brokerId, Money totalCredit)
             {
                 if (id is null)
-                    return Result.Failure<BrokerCredit>(BrokerCreditErrors.InvalidIdError());
+                    return Result.Failure<Broker_Credit>(BrokerCreditErrors.InvalidIdError());
 
                 if (brokerId <= 0)
-                    return Result.Failure<BrokerCredit>(BrokerCreditErrors.InvalidBrokerIdError());
+                    return Result.Failure<Broker_Credit>(BrokerCreditErrors.InvalidBrokerIdError());
 
                 if (totalCredit.Amount <= 0)
-                    return Result.Failure<BrokerCredit>(BrokerCreditErrors.InvalidCreditError());
+                    return Result.Failure<Broker_Credit>(BrokerCreditErrors.InvalidCreditError());
 
-                var brokerCredit = new BrokerCredit(id, brokerId, totalCredit);
-
-                brokerCredit.AddDomainEvent(new BrokerCreditCreatedEvent(
-                    brokerCredit.Id.Value, brokerId, totalCredit.Amount));
-
+                var brokerCredit = new Broker_Credit(id, brokerId, totalCredit);
                 return brokerCredit;
             }
 
@@ -83,8 +79,6 @@ namespace Barandaz.Domian.Validity
                 LockedCredit = Money.Create(LockedCredit.Amount + amount.Amount, TotalCredit.Currency);
                 UpdatedAt = DateTime.UtcNow;
 
-                AddDomainEvent(new BrokerCreditLockedEvent(Id.Value, BrokerId , supplyId, amount.Amount));
-
                 return Result.Success();
             }
 
@@ -103,8 +97,6 @@ namespace Barandaz.Domian.Validity
                 LockedCredit = Money.Create(LockedCredit.Amount - lockItem.Amount.Amount, TotalCredit.Currency);
                 UpdatedAt = DateTime.UtcNow;
 
-                AddDomainEvent(new BrokerCreditUnlockedEvent(Id.Value, BrokerId, supplyId , lockItem.Amount.A));
-
                 return Result.Success();
             }
 
@@ -119,8 +111,6 @@ namespace Barandaz.Domian.Validity
 
                 TotalCredit = Money.Create(TotalCredit.Amount - amount.Amount, TotalCredit.Currency);
                 UpdatedAt = DateTime.UtcNow;
-
-                AddDomainEvent(new TotalCreditDecreasedEvent(Id.Value , BrokerId , amount.Amount , TotalCredit.Amount));
 
                 return Result.Success();
             }
@@ -137,8 +127,6 @@ namespace Barandaz.Domian.Validity
                 TotalCredit = Money.Create(TotalCredit.Amount + amount.Amount, TotalCredit.Currency);
                 UpdatedAt = DateTime.UtcNow;
 
-                AddDomainEvent(new BrokerCreditIncreasededEvent(Id.Value, BrokerId, amount.Amount, TotalCredit.Amount));
-
                 return Result.Success();
             }
 
@@ -149,7 +137,6 @@ namespace Barandaz.Domian.Validity
 
                 CreditStatus = BrokerCreditStatus.Inactive;
                 UpdatedAt = DateTime.UtcNow;
-                AddDomainEvent(new BrokerCreditDeactivatedEvent(Id.Value, BrokerId));
                 return Result.Success();
             }
 
@@ -160,7 +147,6 @@ namespace Barandaz.Domian.Validity
 
                 CreditStatus = BrokerCreditStatus.Active;
                 UpdatedAt = DateTime.UtcNow;
-                AddDomainEvent(new BrokerCreditActivatedEvent(Id.Value, BrokerId));
                 return Result.Success();
             }
 

@@ -1,10 +1,12 @@
-﻿using Barandaz.Application.Contract.Persistence.IRepositories;
+﻿using Barandaz.Application.Contract;
+using Barandaz.Application.Contract.Persistence.IRepositories;
 using Barandaz.Application.IRepositories;
 using Barandaz.Domian.IRepositories;
 using Barandaz.Infrastructure.SqlServer.Broker;
 using Barandaz.Infrastructure.SqlServer.Customer;
 using Barandaz.Infrastructure.SqlServer.Offerings;
 using Barandaz.Infrastructure.SqlServer.Shared;
+using Barandaz.Infrastructure.SqlServer.Supply;
 using Barandaz.Infrastructure.SqlServer.Transactions;
 using Barandaz.Infrastructure.SqlServer.Users;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +24,7 @@ namespace Barandaz.Infrastructure.SqlServer
     {
         public static IServiceCollection AddSqlServerInfrastructure(this IServiceCollection services , IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("DeafaultConnection")
+            var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("connection string not found");
 
             services.AddDbContext<BarandazDbContext>(opt =>
@@ -36,6 +38,8 @@ namespace Barandaz.Infrastructure.SqlServer
             services.AddTransient<IBrokerRepository, BrokerRepository>();
             services.AddTransient<IOfferingRepository, OfferingRepository>();
             services.AddTransient<ITransactionRepository, TransactionRepository>();
+            services.AddTransient<ISupplyRepository, SupplyRepository>();
+            services.AddTransient<IUnitOfWork, UnitOfWork>();
 
             return services;
         }

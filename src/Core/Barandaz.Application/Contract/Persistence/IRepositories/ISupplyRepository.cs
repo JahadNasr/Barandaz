@@ -11,7 +11,7 @@ namespace Barandaz.Application.Contract.Persistence.IRepositories
 {
     public interface ISupplyRepository
     {
-        Task<Result<Supply?>> GetByIdAsync(SupplyId id, CancellationToken ct = default);
-        Task<Result> AddAsync(Supply user, CancellationToken ct = default);
+        Task<Supply?> GetByIdAsync(SupplyId id, CancellationToken ct = default);
+        Task AddAsync(Supply user, CancellationToken ct = default);
     }
 }
