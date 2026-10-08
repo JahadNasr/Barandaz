@@ -1,6 +1,7 @@
 ﻿using Barandaz.Domian.Common;
 using Barandaz.Domian.Customer.Events;
 using Barandaz.Domian.Framework;
+using Barandaz.Domian.Supply;
 using Barandaz.Domian.Transactions;
 using System;
 using System.Collections.Generic;
@@ -131,5 +132,7 @@ namespace Barandaz.Domian.Customer
             Role = role;
             return Result.Success();
         }
+
+
     }
 }

@@ -10,6 +10,6 @@ namespace Barandaz.Domian.Customer.Events
     {
         Buyer = 1,  //  فقط خریدار
         Seller = 2 , //  فقط فروشنده
-        Buyer_Seller = 1 //  هم خریدار و هم فروشنده
+        Buyer_Seller = 3 //  هم خریدار و هم فروشنده
     }
 }

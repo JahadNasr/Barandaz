@@ -13,12 +13,11 @@ namespace Barandaz.Infrastructure.SqlServer.Shared
     public sealed class UnitOfWork : IUnitOfWork
     {
         private readonly BarandazDbContext _dbContext;
-        private IDbContextTransaction _transaction;
+        private IDbContextTransaction? _transaction;
 
-        public UnitOfWork(BarandazDbContext dbContext , IDbContextTransaction transaction)
+        public UnitOfWork(BarandazDbContext dbContext)
         {
             _dbContext = dbContext;
-            _transaction = transaction;
         }
 
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

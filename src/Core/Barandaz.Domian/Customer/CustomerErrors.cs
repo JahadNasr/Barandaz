@@ -65,5 +65,25 @@ namespace Barandaz.Domian.Customer
                     ["Id"] = id,
                     ["UserId"] = userId
                 });
+
+        public static Error SupplyAlreadyExistError(long id, long userId)
+            => Error.Create(
+                code: "Customer.SupplyAlreadyExistError",
+                message: "این عرضه قبلا ثبت شده است",
+                details: new Dictionary<string, object>
+                {
+                    ["Id"] = id,
+                    ["UserId"] = userId
+                });
+
+        public static Error SupplyNullError(long id, long userId)
+            => Error.Create(
+                code: "Customer.SupplyNullError",
+                message: "عرضه نا معتبر",
+                details: new Dictionary<string, object>
+                {
+                    ["Id"] = id,
+                    ["UserId"] = userId
+                });
     }
 }

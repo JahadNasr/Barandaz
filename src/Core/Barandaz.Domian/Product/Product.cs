@@ -36,6 +36,9 @@ namespace Barandaz.Domian.Product
         /// </summary>
         public bool IsActive { get; private set; }
 
+        // navigation
+        public Category.Category Category { get; set; }
+
 
         private Product() { }
 

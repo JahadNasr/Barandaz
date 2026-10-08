@@ -14,10 +14,14 @@ namespace Barandaz.Domian.User
     public class User : AggregateRoot<UserId>
     {
         public Phone PhoneNumber { get; private set; }
-        public UserRole? Role { get; private set; }
+        public UserRole Role { get; private set; }
         public Otp? OtpCode { get; private set; } // کد تایید ارسال شده برای ورود
         public RefreshToken RefreshToken { get; private set; }
         public DateTime CreatedAt { get; private set; }
+
+        // navigation
+        public Customer.Customer? Customer { get; set; }
+        public Broker.Broker? Broker { get; set; }
 
         private User() { } // برای EF Core
 
@@ -26,6 +30,7 @@ namespace Barandaz.Domian.User
             Id = id;
             PhoneNumber = phone;
             CreatedAt = DateTime.UtcNow;
+            Role = UserRole.NotSet;
         }
 
         public static Result<User> Create(UserId id , Phone phoneNumber)
@@ -59,6 +64,8 @@ namespace Barandaz.Domian.User
 
         public void SetRefreshToken(RefreshToken token) => RefreshToken = token;
         public void ClearRefreshToken() => RefreshToken = null;
+
+
     }
 
 }

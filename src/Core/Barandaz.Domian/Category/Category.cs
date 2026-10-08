@@ -20,6 +20,9 @@ namespace Barandaz.Domian.Category
         private readonly List<Category> _children = new();
         public IReadOnlyCollection<Category> Children => _children.AsReadOnly();
 
+        // navigation
+        public Category? Parent { get; set; }
+
         private Category() { }
 
         private Category(CategoryId id, string name, string? description = null, CategoryId? parentId = null)

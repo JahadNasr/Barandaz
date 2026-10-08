@@ -10,6 +10,7 @@ namespace Barandaz.Domian.User
     {
         Customer = 1 , 
         Broker = 2 , 
-        Admin = 3
+        Admin = 3 ,
+        NotSet = 4 // برای زمانی که کاربر هنوز ثبت نام نهایی را انجام نداده و نقض ان هنوز مشخص نیست
     }
 }

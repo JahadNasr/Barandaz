@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.Common;
+﻿using Barandaz.Domian.Broker;
+using Barandaz.Domian.Common;
 using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Supply.Events;
@@ -31,6 +32,9 @@ namespace Barandaz.Domian.Supply
         private readonly List<SupplyItem> _items;
         public IReadOnlyCollection<SupplyItem> Items => _items.AsReadOnly();
         public Money TotalAmount => Money.Create(_items.Sum(x => x.TotalPrice.Amount) , _items.First().UnitPrice.Currency);
+
+        // navigation
+        public Broker.Broker Broker { get; set; }
 
 
         private Supply() { }
@@ -175,7 +179,7 @@ namespace Barandaz.Domian.Supply
             if (SupplyStatus is not SupplyStatus.PendingBankApproval)
                 return Result.Failure(SupplyErrors.SupplyIsNotInPendingToBankApprovalStatusError(Id.Value , CustomerId , BrokerId.Value));
 
-            SupplyStatus = SupplyStatus.RejectedByBank;
+            SupplyStatus = SupplyStatus.Approved;
             AddDomainEvent(new SupplyRejectedByBankEvent(Id.Value, CustomerId, BrokerId.Value , reason));
             return Result.Success();
         }
