@@ -1,5 +1,6 @@
 ﻿using Barandaz.Domian.Common;
 using Barandaz.Domian.CreditLine.Events;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace Barandaz.Domian.CreditLine
 {
     public sealed class CreditLine : AggregateRoot<CreditLineId>
     {
-        public long BuyerId { get; private set; }
+        public CustomerId BuyerId { get; private set; }
         public Money CreditLimit { get; private set; } = default!;
         public Money ReservedCredit { get; private set; } = default!;
         public Money UsedCredit { get; private set; } = default!;
@@ -31,7 +32,7 @@ namespace Barandaz.Domian.CreditLine
 
         private CreditLine() { }
 
-        private CreditLine(CreditLineId id, long buyerId, Money creditLimit)
+        private CreditLine(CreditLineId id, CustomerId buyerId, Money creditLimit)
         {
             Id = id;
             BuyerId = buyerId;
@@ -45,9 +46,9 @@ namespace Barandaz.Domian.CreditLine
 
         // ─── Factory ────────────────────────────────────────────────────────────
 
-        public static Result<CreditLine> Create(CreditLineId id, long buyerId, Money creditLimit)
+        public static Result<CreditLine> Create(CreditLineId id, CustomerId buyerId, Money creditLimit)
         {
-            if (buyerId <= 0)
+            if (buyerId.Value <= 0)
                 return Result.Failure<CreditLine>(CreditLineErrors.InvalidBuyer);
 
             if (creditLimit.Amount <= 0)
@@ -56,7 +57,7 @@ namespace Barandaz.Domian.CreditLine
             var creditLine = new CreditLine(id, buyerId, creditLimit);
 
             creditLine.AddDomainEvent(new CreditLineCreatedEvent(
-                creditLine.Id, buyerId, creditLimit, creditLine.CreatedAt));
+                creditLine.Id, buyerId.Value, creditLimit, creditLine.CreatedAt));
 
             return creditLine;
         }
@@ -193,6 +194,11 @@ namespace Barandaz.Domian.CreditLine
         public long OrderId { get; private set; }
         public Money Amount { get; private set; }
         public DateTime ReservedAt { get; private set; }
+
+        private ActiveReservation()
+        {
+            
+        }
 
         public ActiveReservation(long orderId, Money amount)
         {

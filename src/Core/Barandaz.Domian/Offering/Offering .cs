@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Barandaz.Domian.Broker;
 using Barandaz.Domian.Common;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Offering.Events;
+using Barandaz.Domian.Product;
 
 namespace Barandaz.Domian.Offering
 {
@@ -14,7 +17,7 @@ namespace Barandaz.Domian.Offering
     {
         public string? TradingSymbol { get; private set; }
         // اطلاعات اصلی
-        public long SupplierId { get; private set; }
+        public CustomerId SupplierId { get; private set; }
 
         public long? ParentOfferingId { get; private set; } // برای عرضه‌های خرد که تجمیع شده‌اند
         public bool IsAggregated => ParentOfferingId.HasValue;
@@ -24,8 +27,8 @@ namespace Barandaz.Domian.Offering
         public DateTimeOffset? AuctionStartTime { get; private set; } // زمان شروع معامله روی تابلو
         public DateTimeOffset? AuctionEndTime { get; private set; }   // زمان پایان معامله
 
-        public long? SupplierBrokerId { get; private set; }
-        public long ProductId { get; private set; }
+        public BrokerId? SupplierBrokerId { get; private set; }
+        public ProductId ProductId { get; private set; }
         public QualityGrade QualityGrade { get; private set; }
         public int PackagingTypeId { get; private set; }
 
@@ -60,8 +63,8 @@ namespace Barandaz.Domian.Offering
 
         private Offering(
             OfferingId id,
-            long supplierId,
-            long productId,
+            CustomerId supplierId,
+            ProductId productId,
             QualityGrade qualityGrade,
             int packagingTypeId,
             Weight totalWeight,
@@ -72,7 +75,7 @@ namespace Barandaz.Domian.Offering
             ProductType productType,
             DateTime? expiryDate = null,
             string? description = null,
-            long? supplierBrokerId = null)
+            BrokerId? supplierBrokerId = null)
         {
             Id = id;
             SupplierId = supplierId;
@@ -94,13 +97,13 @@ namespace Barandaz.Domian.Offering
             IsDeleted = false;
             ProductType = productType;
 
-            AddDomainEvent(new OfferingCreatedEvent(Id, SupplierId, TotalWeight, BasePrice));
+            AddDomainEvent(new OfferingCreatedEvent(Id, SupplierId.Value, TotalWeight, BasePrice));
         }
 
         public static Offering Create(
             OfferingId id,
-            long supplierId,
-            long productId,
+            CustomerId supplierId,
+            ProductId productId,
             QualityGrade qualityGrade,
             int packagingTypeId,
             Weight totalWeight,
@@ -111,7 +114,7 @@ namespace Barandaz.Domian.Offering
             ProductType productType,
             DateTime? expiryDate = null,
             string? description = null,
-            long? supplierBrokerId = null)
+            BrokerId? supplierBrokerId = null)
         {
             return new Offering(
                 id,
@@ -131,7 +134,7 @@ namespace Barandaz.Domian.Offering
         }
 
         // متدهای Domain
-        public Result Approve(long? brokerId = null)
+        public Result Approve(BrokerId? brokerId = null)
         {
             if (Status != OfferingStatus.Draft)
                 return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));

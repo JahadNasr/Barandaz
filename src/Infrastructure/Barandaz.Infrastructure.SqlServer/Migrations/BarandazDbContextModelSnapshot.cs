@@ -22,34 +22,257 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Barandaz.Domian.Broker.Broker", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("BornDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("BrokerNatualStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FatherName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("LandlinePhone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UserId1")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId1")
+                        .IsUnique()
+                        .HasFilter("[UserId1] IS NOT NULL");
+
+                    b.ToTable("Brokers", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Category.Category", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long?>("ParentId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("Categories", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.CreditLine.CreditLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BuyerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId")
+                        .IsUnique();
+
+                    b.ToTable("CreditLines", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Customer.Customer", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("BankAccountConfirmation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ContractConfirmation")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("RejectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long>("UserId")
+                        .HasMaxLength(20)
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UserId1")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId1")
+                        .IsUnique()
+                        .HasFilter("[UserId1] IS NOT NULL");
+
+                    b.ToTable("Customers", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.EscrowAccount.EscrowAccount", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BuyerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ClearingHouseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LockedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReleasedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("SellerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TransactionId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId")
+                        .IsUnique();
+
+                    b.HasIndex("SellerId")
+                        .IsUnique();
+
+                    b.ToTable("EscrowAccount", (string)null);
+                });
+
             modelBuilder.Entity("Barandaz.Domian.Offering.Offering", b =>
                 {
                     b.Property<long>("Id")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("AuctionEndTime")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("AuctionStartTime")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTime?>("BrokerApprovedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CommissionPayer")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("DeliveryLocation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("DeliveryTimeInDays")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ImageUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("InternalNotes")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -57,12 +280,24 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.Property<int>("PackagingTypeId")
                         .HasColumnType("int");
 
-                    b.Property<string>("SourceReferenceId")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<long?>("ParentOfferingId")
+                        .HasColumnType("bigint");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Settlement")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("SourceReferenceId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<long?>("SupplierBrokerId")
                         .HasColumnType("bigint");
@@ -70,18 +305,21 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.Property<long>("SupplierId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("SupplyChannel")
-                        .HasColumnType("int");
+                    b.Property<string>("SupplyChannel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TradingSymbol")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TransportType")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
-
-                    b.HasIndex("Status");
+                    b.HasIndex("ProductId")
+                        .IsUnique();
 
                     b.HasIndex("SupplierBrokerId");
 
@@ -90,8 +328,459 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.ToTable("Offerings", (string)null);
                 });
 
+            modelBuilder.Entity("Barandaz.Domian.Product.Product", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CategoryId1")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(750)
+                        .HasColumnType("nvarchar(750)");
+
+                    b.Property<decimal>("FeePercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("PenaltyPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UnitOfMeasure")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId1");
+
+                    b.ToTable("Products", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.User.User", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit.Broker_Credit", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BrokerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreditStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BrokerCredits", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Broker.Broker", b =>
+                {
+                    b.HasOne("Barandaz.Domian.User.User", null)
+                        .WithOne()
+                        .HasForeignKey("Barandaz.Domian.Broker.Broker", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Barandaz.Domian.User.User", null)
+                        .WithOne("Broker")
+                        .HasForeignKey("Barandaz.Domian.Broker.Broker", "UserId1");
+
+                    b.OwnsOne("Barandaz.Domian.Customer.NationalCode", "NationalCode", b1 =>
+                        {
+                            b1.Property<long>("BrokerId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("NationalCode");
+
+                            b1.HasKey("BrokerId");
+
+                            b1.ToTable("Brokers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BrokerId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Address", "Address", b1 =>
+                        {
+                            b1.Property<long>("BrokerId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Address_City");
+
+                            b1.Property<string>("HomeAddress")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("Address_HomeAddress");
+
+                            b1.Property<string>("Province")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Address_Province");
+
+                            b1.HasKey("BrokerId");
+
+                            b1.ToTable("Brokers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BrokerId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+
+                    b.Navigation("NationalCode")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Category.Category", b =>
+                {
+                    b.HasOne("Barandaz.Domian.Category.Category", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.CreditLine.CreditLine", b =>
+                {
+                    b.HasOne("Barandaz.Domian.Customer.Customer", null)
+                        .WithOne()
+                        .HasForeignKey("Barandaz.Domian.CreditLine.CreditLine", "BuyerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.OwnsMany("Barandaz.Domian.CreditLine.ActiveReservation", "ActiveReservations", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<long>("CreditLineId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<long>("OrderId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<DateTime>("ReservedAt")
+                                .HasColumnType("datetime2");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CreditLineId");
+
+                            b1.ToTable("ActiveReservations", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("CreditLineId");
+
+                            b1.OwnsOne("Barandaz.Domian.Common.Money", "Amount", b2 =>
+                                {
+                                    b2.Property<long>("ActiveReservationId")
+                                        .HasColumnType("bigint");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasPrecision(18, 2)
+                                        .HasColumnType("decimal(18,2)")
+                                        .HasColumnName("Amount");
+
+                                    b2.Property<string>("Currency")
+                                        .IsRequired()
+                                        .HasMaxLength(3)
+                                        .HasColumnType("nvarchar(3)")
+                                        .HasColumnName("Currency");
+
+                                    b2.HasKey("ActiveReservationId");
+
+                                    b2.ToTable("ActiveReservations");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ActiveReservationId");
+                                });
+
+                            b1.Navigation("Amount")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "CreditLimit", b1 =>
+                        {
+                            b1.Property<long>("CreditLineId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("CreditLimit_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("CreditLimit_Currency");
+
+                            b1.HasKey("CreditLineId");
+
+                            b1.ToTable("CreditLines");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CreditLineId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "ReservedCredit", b1 =>
+                        {
+                            b1.Property<long>("CreditLineId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("ReservedCredit_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("ReservedCredit_Currency");
+
+                            b1.HasKey("CreditLineId");
+
+                            b1.ToTable("CreditLines");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CreditLineId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "UsedCredit", b1 =>
+                        {
+                            b1.Property<long>("CreditLineId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("UsedCredit_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("UsedCredit_Currency");
+
+                            b1.HasKey("CreditLineId");
+
+                            b1.ToTable("CreditLines");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CreditLineId");
+                        });
+
+                    b.Navigation("ActiveReservations");
+
+                    b.Navigation("CreditLimit")
+                        .IsRequired();
+
+                    b.Navigation("ReservedCredit")
+                        .IsRequired();
+
+                    b.Navigation("UsedCredit")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Customer.Customer", b =>
+                {
+                    b.HasOne("Barandaz.Domian.User.User", null)
+                        .WithOne()
+                        .HasForeignKey("Barandaz.Domian.Customer.Customer", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Barandaz.Domian.User.User", null)
+                        .WithOne("Customer")
+                        .HasForeignKey("Barandaz.Domian.Customer.Customer", "UserId1");
+
+                    b.OwnsOne("Barandaz.Domian.Common.Email", "Email", b1 =>
+                        {
+                            b1.Property<long>("CustomerId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Email");
+
+                            b1.HasKey("CustomerId");
+
+                            b1.ToTable("Customers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CustomerId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Customer.BankAccount", "BankAccount", b1 =>
+                        {
+                            b1.Property<long>("CustomerId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("AccountHolderName")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("AccountHolderName");
+
+                            b1.Property<string>("CardNumber")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("CardNumber");
+
+                            b1.Property<string>("ShebaNumber")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("ShebaNumber");
+
+                            b1.HasKey("CustomerId");
+
+                            b1.ToTable("Customers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CustomerId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Customer.NationalCode", "NationalCode", b1 =>
+                        {
+                            b1.Property<long>("CustomerId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("NationalCode");
+
+                            b1.HasKey("CustomerId");
+
+                            b1.ToTable("Customers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CustomerId");
+                        });
+
+                    b.Navigation("BankAccount");
+
+                    b.Navigation("Email");
+
+                    b.Navigation("NationalCode")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.EscrowAccount.EscrowAccount", b =>
+                {
+                    b.HasOne("Barandaz.Domian.Customer.Customer", null)
+                        .WithOne()
+                        .HasForeignKey("Barandaz.Domian.EscrowAccount.EscrowAccount", "BuyerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Barandaz.Domian.Customer.Customer", null)
+                        .WithOne()
+                        .HasForeignKey("Barandaz.Domian.EscrowAccount.EscrowAccount", "SellerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "LockedAmount", b1 =>
+                        {
+                            b1.Property<long>("EscrowAccountId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("LocedAmount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LocedCurrency");
+
+                            b1.HasKey("EscrowAccountId");
+
+                            b1.ToTable("EscrowAccount");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EscrowAccountId");
+                        });
+
+                    b.Navigation("LockedAmount")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Barandaz.Domian.Offering.Offering", b =>
                 {
+                    b.HasOne("Barandaz.Domian.Product.Product", null)
+                        .WithOne()
+                        .HasForeignKey("Barandaz.Domian.Offering.Offering", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Barandaz.Domian.Broker.Broker", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierBrokerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Barandaz.Domian.Customer.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.OwnsOne("Barandaz.Domian.Common.Money", "BasePrice", b1 =>
                         {
                             b1.Property<long>("OfferingId")
@@ -100,13 +789,13 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                             b1.Property<decimal>("Amount")
                                 .HasPrecision(18, 2)
                                 .HasColumnType("decimal(18,2)")
-                                .HasColumnName("BasePriceAmount");
+                                .HasColumnName("BasePrice_Amount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
-                                .HasMaxLength(10)
-                                .HasColumnType("nvarchar(10)")
-                                .HasColumnName("BasePriceCurrency");
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("BasePrice_Currency");
 
                             b1.HasKey("OfferingId");
 
@@ -125,12 +814,12 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .IsRequired()
                                 .HasMaxLength(20)
                                 .HasColumnType("nvarchar(20)")
-                                .HasColumnName("MinimumOrderWeightUnit");
+                                .HasColumnName("MinimumOrderWeight_Unit");
 
                             b1.Property<decimal>("Value")
                                 .HasPrecision(18, 3)
                                 .HasColumnType("decimal(18,3)")
-                                .HasColumnName("MinimumOrderWeightValue");
+                                .HasColumnName("MinimumOrderWeight_Value");
 
                             b1.HasKey("OfferingId");
 
@@ -149,12 +838,12 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .IsRequired()
                                 .HasMaxLength(20)
                                 .HasColumnType("nvarchar(20)")
-                                .HasColumnName("ReservedWeightUnit");
+                                .HasColumnName("ReservedWeight_Unit");
 
                             b1.Property<decimal>("Value")
                                 .HasPrecision(18, 3)
                                 .HasColumnType("decimal(18,3)")
-                                .HasColumnName("ReservedWeightValue");
+                                .HasColumnName("ReservedWeight_Value");
 
                             b1.HasKey("OfferingId");
 
@@ -173,12 +862,12 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .IsRequired()
                                 .HasMaxLength(20)
                                 .HasColumnType("nvarchar(20)")
-                                .HasColumnName("SoldWeightUnit");
+                                .HasColumnName("SoldWeight_Unit");
 
                             b1.Property<decimal>("Value")
                                 .HasPrecision(18, 3)
                                 .HasColumnType("decimal(18,3)")
-                                .HasColumnName("SoldWeightValue");
+                                .HasColumnName("SoldWeight_Value");
 
                             b1.HasKey("OfferingId");
 
@@ -197,12 +886,12 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .IsRequired()
                                 .HasMaxLength(20)
                                 .HasColumnType("nvarchar(20)")
-                                .HasColumnName("TotalWeightUnit");
+                                .HasColumnName("TotalWeight_Unit");
 
                             b1.Property<decimal>("Value")
                                 .HasPrecision(18, 3)
                                 .HasColumnType("decimal(18,3)")
-                                .HasColumnName("TotalWeightValue");
+                                .HasColumnName("TotalWeight_Value");
 
                             b1.HasKey("OfferingId");
 
@@ -218,19 +907,16 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .HasColumnType("bigint");
 
                             b1.Property<string>("HSCode")
-                                .HasMaxLength(50)
-                                .HasColumnType("nvarchar(50)")
+                                .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ProductHSCode");
 
                             b1.Property<string>("Name")
                                 .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)")
+                                .HasColumnType("nvarchar(max)")
                                 .HasColumnName("ProductName");
 
                             b1.Property<int>("ProductId")
-                                .HasColumnType("int")
-                                .HasColumnName("ProductId");
+                                .HasColumnType("int");
 
                             b1.HasKey("OfferingId");
 
@@ -247,13 +933,12 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
 
                             b1.Property<string>("GradeName")
                                 .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)")
-                                .HasColumnName("QualityGradeName");
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("GradeName");
 
                             b1.Property<int>("StandardId")
                                 .HasColumnType("int")
-                                .HasColumnName("QualityStandardId");
+                                .HasColumnName("StandardId");
 
                             b1.HasKey("OfferingId");
 
@@ -283,6 +968,212 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
 
                     b.Navigation("TotalWeight")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Product.Product", b =>
+                {
+                    b.HasOne("Barandaz.Domian.Category.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.User.User", b =>
+                {
+                    b.OwnsOne("Barandaz.Domian.Common.Otp", "OtpCode", b1 =>
+                        {
+                            b1.Property<long>("UserId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Code")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("OtpCode");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Phone", "PhoneNumber", b1 =>
+                        {
+                            b1.Property<long>("UserId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(450)")
+                                .HasColumnName("PhoneNumber");
+
+                            b1.HasKey("UserId");
+
+                            b1.HasIndex("Value")
+                                .HasDatabaseName("IX_User_PhoneNumber");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.User.RefreshToken", "RefreshToken", b1 =>
+                        {
+                            b1.Property<long>("UserId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<DateTime>("ExpiredAt")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("TokenExpiration");
+
+                            b1.Property<bool>("IsRevoked")
+                                .HasColumnType("bit")
+                                .HasColumnName("TokenIsRevoked");
+
+                            b1.Property<string>("Token")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("RefreshToken");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("Users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.Navigation("OtpCode");
+
+                    b.Navigation("PhoneNumber")
+                        .IsRequired();
+
+                    b.Navigation("RefreshToken");
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit.Broker_Credit", b =>
+                {
+                    b.OwnsMany("Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit.ActiveLock", "ActiveLocks", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<long>("BrokerCreditId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<DateTime>("LockedAt")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<long>("SupplyId")
+                                .HasColumnType("bigint");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("BrokerCreditId");
+
+                            b1.ToTable("ActiveLocks", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("BrokerCreditId");
+
+                            b1.OwnsOne("Barandaz.Domian.Common.Money", "Amount", b2 =>
+                                {
+                                    b2.Property<long>("ActiveLockId")
+                                        .HasColumnType("bigint");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasPrecision(18, 2)
+                                        .HasColumnType("decimal(18,2)")
+                                        .HasColumnName("Amount");
+
+                                    b2.Property<string>("Currency")
+                                        .IsRequired()
+                                        .HasMaxLength(3)
+                                        .HasColumnType("nvarchar(3)")
+                                        .HasColumnName("Currency");
+
+                                    b2.HasKey("ActiveLockId");
+
+                                    b2.ToTable("ActiveLocks");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ActiveLockId");
+                                });
+
+                            b1.Navigation("Amount")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "LockedCredit", b1 =>
+                        {
+                            b1.Property<long>("Broker_CreditId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("LockedAmount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("LockedCurrency");
+
+                            b1.HasKey("Broker_CreditId");
+
+                            b1.ToTable("BrokerCredits");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Broker_CreditId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "TotalCredit", b1 =>
+                        {
+                            b1.Property<long>("Broker_CreditId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("TotalCrditAmount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("TotalCreditCurrency");
+
+                            b1.HasKey("Broker_CreditId");
+
+                            b1.ToTable("BrokerCredits");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Broker_CreditId");
+                        });
+
+                    b.Navigation("ActiveLocks");
+
+                    b.Navigation("LockedCredit")
+                        .IsRequired();
+
+                    b.Navigation("TotalCredit")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Category.Category", b =>
+                {
+                    b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.User.User", b =>
+                {
+                    b.Navigation("Broker");
+
+                    b.Navigation("Customer");
                 });
 #pragma warning restore 612, 618
         }

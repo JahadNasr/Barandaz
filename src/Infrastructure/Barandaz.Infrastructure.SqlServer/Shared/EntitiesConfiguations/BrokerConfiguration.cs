@@ -17,9 +17,14 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
         public void Configure(EntityTypeBuilder<Domian.Broker.Broker> builder)
         {
             builder.ToTable("Brokers");
+
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Id)
                 .HasConversion(id => id.Value, id => BrokerId.From(id))
+                .ValueGeneratedNever();
+
+            builder.Property(x => x.UserId)
+                .HasConversion(id => id.Value, id => UserId.From(id))
                 .ValueGeneratedNever();
 
             builder.Property(x => x.Name)
@@ -34,23 +39,23 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .IsRequired()
                 .HasMaxLength(20);
 
-            builder.Property(x => x.NationalCode)
-                .IsRequired();
-
-            builder.Property(x => x.Address)
-                .IsRequired();
-
             builder.Property(x => x.CreatedAt)
                 .IsRequired();
 
             builder.Property(x => x.BornDate)
                 .IsRequired();
 
-            builder.Property(x => x.Address)
-                .HasConversion(
-                    ad => AddressConvertor.ToStringAddress(ad),
-                    value => AddressConvertor.ToAddressClass(value)
-                );
+            builder.OwnsOne(x => x.Address, addr =>
+            {
+                addr.Property(a => a.Province).HasColumnName("Address_Province").HasMaxLength(100);
+                addr.Property(a => a.City).HasColumnName("Address_City").HasMaxLength(100);
+                addr.Property(a => a.HomeAddress).HasColumnName("Address_HomeAddress").HasMaxLength(500);
+            });
+
+            builder.OwnsOne(x => x.NationalCode, addr =>
+            {
+                addr.Property(a => a.Value).HasColumnName("NationalCode").HasMaxLength(100);
+            });
 
             builder.Property(x => x.BrokerNatualStatus)
                 .HasConversion(
@@ -59,7 +64,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 );
 
             builder.HasMany<Domian.Offering.Offering>()
-                .WithOne()           
+                .WithOne()
                 .HasForeignKey(s => s.SupplierBrokerId)     
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.SetNull);

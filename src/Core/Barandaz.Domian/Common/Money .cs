@@ -12,6 +12,11 @@ namespace Barandaz.Domian.Common
         public decimal Amount { get; private set; }
         public string Currency { get; private set; } // "IRR", "USD"
 
+        private Money()
+        {
+            
+        }
+
         private Money(decimal amount, string currency)
         {
             if (amount < 0)

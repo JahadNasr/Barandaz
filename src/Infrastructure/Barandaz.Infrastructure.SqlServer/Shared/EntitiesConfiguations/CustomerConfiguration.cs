@@ -35,13 +35,35 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .IsRequired()
                 .HasMaxLength(20);
 
-            builder.Property(x => x.NationalCode)
-                .IsRequired();
+            builder.OwnsOne(x => x.NationalCode, n =>
+            {
+                n.Property(v => v.Value).HasColumnName("NationalCode");
+            });
+
+            builder.OwnsOne(x => x.Email, n =>
+            {
+                n.Property(v => v.Value).HasColumnName("Email");
+            });
+
+            builder.OwnsOne(x => x.BankAccount, n =>
+            {
+                n.Property(v => v.ShebaNumber).HasColumnName("ShebaNumber").IsRequired(false);
+                n.Property(v => v.CardNumber).HasColumnName("CardNumber").IsRequired(false);
+                n.Property(v => v.AccountHolderName).HasColumnName("AccountHolderName").IsRequired(false);
+            });
 
             builder.Property(x => x.Role)
                 .HasConversion(
                     role => CustomerRoleConvertor.ToString(role),
                     value => CustomerRoleConvertor.FromString(value)
+                )
+                .HasMaxLength(20)
+                .IsRequired();
+
+            builder.Property(x => x.UserId)
+                .HasConversion(
+                    id => id.Value,
+                    value => UserId.From(value)
                 )
                 .HasMaxLength(20)
                 .IsRequired();
@@ -57,22 +79,22 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
             builder.HasMany<Domian.Offering.Offering>()
                 .WithOne()
                 .HasForeignKey(x => x.SupplierId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne<CreditLine>()
                 .WithOne()
                 .HasForeignKey<CreditLine>(x => x.BuyerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne<EscrowAccount>()
                 .WithOne()
                 .HasForeignKey<EscrowAccount>(x => x.BuyerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasOne<EscrowAccount>()
                 .WithOne()
                 .HasForeignKey<EscrowAccount>(x => x.SellerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 

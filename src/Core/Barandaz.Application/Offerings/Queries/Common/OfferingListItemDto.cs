@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Barandaz.Domian.Broker;
+using Barandaz.Domian.Customer;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +11,7 @@ namespace Barandaz.Application.Offerings.Queries.Common
     public sealed class OfferingListItemDto
     {
         public long Id { get; set; }
-        public long SupplierId { get; set; }
+        public CustomerId SupplierId { get; set; }
         public long? SupplierBrokerId { get; set; }
 
         public string ProductType { get; set; } = default!;

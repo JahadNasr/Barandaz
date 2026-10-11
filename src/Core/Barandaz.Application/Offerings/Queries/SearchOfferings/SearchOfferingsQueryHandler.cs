@@ -64,10 +64,10 @@ namespace Barandaz.Application.Offerings.Queries.SearchOfferings
             }
 
             if (request.SupplierId.HasValue)
-                query = query.Where(x => x.SupplierId == request.SupplierId.Value);
+                query = query.Where(x => x.SupplierId.Value == request.SupplierId.Value);
 
             if (request.BrokerId.HasValue)
-                query = query.Where(x => x.SupplierBrokerId == request.BrokerId.Value);
+                query = query.Where(x => x.SupplierBrokerId.Value == request.BrokerId.Value);
 
             // فیلترهای عددی (قیمت و وزن)
             if (request.MinBasePrice.HasValue)
@@ -101,7 +101,7 @@ namespace Barandaz.Application.Offerings.Queries.SearchOfferings
         {
             Id = x.Id.Value,
             SupplierId = x.SupplierId,
-            SupplierBrokerId = x.SupplierBrokerId,
+            SupplierBrokerId = x.SupplierBrokerId.Value,
             ProductType = x.ProductType.Name,
             QualityGrade = x.QualityGrade.GradeName,
             PackagingTypeId = x.PackagingTypeId,

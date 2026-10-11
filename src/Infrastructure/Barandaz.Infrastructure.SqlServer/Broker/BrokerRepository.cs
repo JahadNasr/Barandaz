@@ -34,7 +34,7 @@ namespace Barandaz.Infrastructure.SqlServer.Broker
 
         public async Task<Result<Domian.Broker.Broker>> GetByUserIdAsync(long userId, CancellationToken ct = default)
         {
-            return await _context.Brokers.SingleOrDefaultAsync(x => x.UserId == userId, ct);
+            return await _context.Brokers.SingleOrDefaultAsync(x => x.UserId.Value == userId, ct);
         }
 
         public async void Remove(Domian.Broker.Broker entity)

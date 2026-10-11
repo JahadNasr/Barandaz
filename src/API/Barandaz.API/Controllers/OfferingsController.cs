@@ -1,5 +1,6 @@
 ﻿using Barandaz.Application.Offerings.Commands.CreateOffering;
 using Barandaz.Application.Offerings.Queries.GetOfferingById;
+using Barandaz.Domian.Broker;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -27,7 +28,7 @@ namespace Barandaz.API.Controllers
         [HttpGet("{id:long}")]
         public async Task<IActionResult> GetById(long id, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetOfferingByIdQuery(id), cancellationToken);
+            var result = await _mediator.Send(new GetOfferingByIdQuery(BrokerId.From(id)), cancellationToken);
             return Ok(result);
         }
     }

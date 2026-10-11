@@ -16,7 +16,7 @@ namespace Barandaz.Domian.User
         public Phone PhoneNumber { get; private set; }
         public UserRole Role { get; private set; }
         public Otp? OtpCode { get; private set; } // کد تایید ارسال شده برای ورود
-        public RefreshToken RefreshToken { get; private set; }
+        public RefreshToken? RefreshToken { get; private set; }
         public DateTime CreatedAt { get; private set; }
 
         // navigation

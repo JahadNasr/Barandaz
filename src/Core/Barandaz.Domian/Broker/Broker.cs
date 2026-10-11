@@ -3,21 +3,13 @@ using Barandaz.Domian.Broker.Events;
 using Barandaz.Domian.Common;
 using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
-using Barandaz.Domian.Supply;
 using Barandaz.Domian.User;
-using Barandaz.Domian.Validity;
-using Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Barandaz.Domian.Broker
 {
     public class Broker  : AggregateRoot<BrokerId>
     {
-        public long UserId { get; private set; }
+        public UserId UserId { get; private set; }
         public string Name { get; private set; }
         public string LastName { get; private set; }
         public string FatherName { get; private set; }
@@ -28,15 +20,13 @@ namespace Barandaz.Domian.Broker
         public DateTime CreatedAt { get; private set; }
         public DateTime BornDate { get; private set; }
 
-        // navigation
-        public User.User? User { get; set; }
 
         private Broker() { }
 
         private Broker
         (
             BrokerId id,
-            long userId , 
+            UserId userId , 
             string name , 
             string lastName , 
             string fatherName , 
@@ -64,7 +54,7 @@ namespace Barandaz.Domian.Broker
         public static Result<Broker> Register
         (
             BrokerId id,
-            long userId,
+            UserId userId,
             string name,
             string lastName,
             string fatherName,
@@ -79,7 +69,7 @@ namespace Barandaz.Domian.Broker
             if (id is null)
                 return Result.Failure<Broker>(BrokerErrors.BrokerIdNullError());
 
-            if (userId <= 0)
+            if (userId.Value <= 0)
                 return Result.Failure<Broker>(BrokerErrors.BrokerUserIdNullError());
 
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(lastName) || string.IsNullOrWhiteSpace(fatherName))
@@ -100,7 +90,7 @@ namespace Barandaz.Domian.Broker
 
             Broker broker = new Broker(id, userId, name, lastName , fatherName ,
                 nationalCode, phoneNumber , landlinePhone , address , brokerNatualStatus , bornDate);
-            broker.AddDomainEvent(new BrokerCreatedEvnt(id.Value , userId));
+            broker.AddDomainEvent(new BrokerCreatedEvnt(id.Value , userId.Value));
             return Result<Broker>.Success(broker);
         }
 

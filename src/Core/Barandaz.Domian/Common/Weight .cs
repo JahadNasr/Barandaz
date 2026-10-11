@@ -12,6 +12,11 @@ namespace Barandaz.Domian.Common
         public decimal Value { get; private set; }
         public string Unit { get; private set; } // "KG", "TON"
 
+        private Weight()
+        {
+            
+        }
+
         private Weight(decimal value, string unit)
         {
             if (value < 0)

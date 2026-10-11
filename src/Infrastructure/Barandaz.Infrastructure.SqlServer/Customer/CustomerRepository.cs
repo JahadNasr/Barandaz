@@ -34,7 +34,7 @@ namespace Barandaz.Infrastructure.SqlServer.Customer
 
         public async Task<Domian.Customer.Customer> GetByUserIdAsync(long userId, CancellationToken ct = default)
         {
-            return await _context.Customers.SingleOrDefaultAsync(x => x.UserId == userId , ct);
+            return await _context.Customers.SingleOrDefaultAsync(x => x.UserId == UserId.From(userId) , ct);
         }
 
         public async void Remove(Domian.Customer.Customer entity)

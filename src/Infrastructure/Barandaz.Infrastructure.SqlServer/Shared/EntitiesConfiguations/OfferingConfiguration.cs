@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.Customer.Events;
+﻿using Barandaz.Domian.Broker;
+using Barandaz.Domian.Customer.Events;
 using Barandaz.Domian.Offering;
 using Barandaz.Domian.Product;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
         public void Configure(EntityTypeBuilder<Offering> builder)
         {
 
-            builder.ToTable("Customers");
+            builder.ToTable("Offerings");
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
@@ -67,33 +68,41 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
 
             builder.OwnsOne(x => x.TotalWeight, t =>
             {
-                t.Property(a => a.Value + " " + a.Unit).HasColumnName("TotalWeight");
+                t.Property(a => a.Value).HasColumnName("TotalWeight_Value").HasPrecision(18, 3);
+                t.Property(a => a.Unit).HasColumnName("TotalWeight_Unit").HasMaxLength(20);
             });
 
             builder.OwnsOne(x => x.SoldWeight, t =>
             {
-                t.Property(a => a.Value + " " + a.Unit).HasColumnName("SoldWeight");
+                t.Property(a => a.Value).HasColumnName("SoldWeight_Value").HasPrecision(18, 3);
+                t.Property(a => a.Unit).HasColumnName("SoldWeight_Unit").HasMaxLength(20);
             });
 
             builder.OwnsOne(x => x.ReservedWeight, t =>
             {
-                t.Property(a => a.Value + " " + a.Unit).HasColumnName("ReservedWeight");
-            });
-
-            builder.OwnsOne(x => x.AvailableWeight, t =>
-            {
-                t.Property(a => a.Value + " " + a.Unit).HasColumnName("AvailableWeight");
+                t.Property(a => a.Value).HasColumnName("ReservedWeight_Value").HasPrecision(18, 3);
+                t.Property(a => a.Unit).HasColumnName("ReservedWeight_Unit").HasMaxLength(20);
             });
 
             builder.OwnsOne(x => x.MinimumOrderWeight, t =>
             {
-                t.Property(a => a.Value + " " + a.Unit).HasColumnName("MinimumOrderWeight");
+                t.Property(a => a.Value).HasColumnName("MinimumOrderWeight_Value").HasPrecision(18, 3);
+                t.Property(a => a.Unit).HasColumnName("MinimumOrderWeight_Unit").HasMaxLength(20);
             });
 
             builder.OwnsOne(x => x.BasePrice, t =>
             {
-                t.Property(a => a.Amount + " " + a.Currency).HasColumnName("BasePrice");
+                t.Property(a => a.Amount).HasColumnName("BasePrice_Amount").HasPrecision(18, 2);
+                t.Property(a => a.Currency).HasColumnName("BasePrice_Currency").HasMaxLength(3);
             });
+
+            builder.OwnsOne(x => x.ProductType, t =>
+            {
+                t.Property(a => a.Name).HasColumnName("ProductName");
+                t.Property(a => a.HSCode).HasColumnName("ProductHSCode");
+            });
+
+            builder.Ignore(x => x.AvailableWeight);
         }
     }
 

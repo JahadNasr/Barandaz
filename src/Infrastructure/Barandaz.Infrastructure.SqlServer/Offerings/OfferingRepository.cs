@@ -33,7 +33,7 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
         public async Task<IReadOnlyList<Offering>> GetByBrokerIdAsync(long brokerId, CancellationToken ct = default)
         {
             return await _context.Offerings
-                .Where(x => x.SupplierBrokerId == brokerId)
+                .Where(x => x.SupplierBrokerId.Value == brokerId)
                 .ToListAsync(ct);
         }
 
@@ -55,7 +55,7 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
 
         public async Task<bool> ExistsAsync(long brokerId, int productId, CancellationToken ct = default)
         {
-            return await _context.Offerings.AnyAsync(c => c.SupplierBrokerId == brokerId && c.ProductType.ProductId == productId, ct);
+            return await _context.Offerings.AnyAsync(c => c.SupplierBrokerId.Value == brokerId && c.ProductType.ProductId == productId, ct);
         }
     }
 }

@@ -165,6 +165,11 @@ namespace Barandaz.Domian.Validity
             public Money Amount { get; private set; }
             public DateTime LockedAt { get; private set; }
 
+            private ActiveLock()
+            {
+                
+            }
+
             public ActiveLock(long supplyId, Money amount)
             {
                 SupplyId = supplyId;

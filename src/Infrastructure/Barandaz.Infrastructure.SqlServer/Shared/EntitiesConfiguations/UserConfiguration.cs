@@ -22,9 +22,14 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
 
             builder.OwnsOne(x => x.PhoneNumber, phone =>
             {
-                phone.Property(ph => ph.Value).HasColumnName("PhoneNumber");
+                phone.Property(ph => ph.Value)
+                     .HasColumnName("PhoneNumber")
+                     .IsRequired();
+
+                phone.HasIndex(ph => ph.Value)
+                     .HasDatabaseName("IX_User_PhoneNumber");
             });
-            builder.HasIndex(x => x.PhoneNumber).HasDatabaseName("IX_User_PhoneNumber");
+
 
             builder.Property(x => x.Role)
                 .HasConversion(
@@ -36,9 +41,14 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
 
             builder.OwnsOne(x => x.RefreshToken, token =>
             {
-                token.Property(text => text.Token).HasColumnName("RefreshToken");
+                token.Property(text => text.Token).HasColumnName("RefreshToken").IsRequired(false);
                 token.Property(ex => ex.ExpiredAt).HasColumnName("TokenExpiration");
                 token.Property(va => va.IsRevoked).HasColumnName("TokenIsRevoked");
+            });
+
+            builder.OwnsOne(x => x.OtpCode, otp =>
+            {
+                otp.Property(o => o.Code).HasColumnName("OtpCode");
             });
 
             builder.HasOne<Domian.Customer.Customer>()

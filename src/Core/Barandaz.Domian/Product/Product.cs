@@ -42,7 +42,7 @@ namespace Barandaz.Domian.Product
 
         private Product() { }
 
-        public Product(ProductId id, long categoryId , string name, string category,  string description,
+        public Product(ProductId id, long categoryId , string name,  string description,
                        string imageUrl, ProductUnitOfMeasure unitOfMeasure,
                        decimal feePercentage, decimal penaltyPercentage)
         {

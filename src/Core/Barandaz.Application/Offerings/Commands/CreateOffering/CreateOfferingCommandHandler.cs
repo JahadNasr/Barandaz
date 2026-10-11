@@ -2,8 +2,10 @@
 using Barandaz.Application.Contract.Persistence.IRepositories;
 using Barandaz.Application.Framework.Commands;
 using Barandaz.Domian.Common;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Offering;
+using Barandaz.Domian.Product;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,14 +43,14 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
 );
             var totalWeight = Weight.Create(command.totalWeight);
             var minimumOrderWeight = Weight.Create(command.MinOrderQuantity);
-            var productType = ProductType.Create(command.ProductId, command.ProductTypeName);
+            var productType = ProductType.Create((int)command.ProductId, command.ProductTypeName);
           
 
             var basePrice = Money.Create(command.BasePrice);
             var offering = Offering.Create(
                OfferingId.From(id) ,
-               command.supplierId ,
-               command.ProductId ,
+               CustomerId.From(command.supplierId) ,
+               ProductId.From(command.ProductId) ,
                qualityGrade , 
                command.PackageTypeId ,
                totalWeight ,

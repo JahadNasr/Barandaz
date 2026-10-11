@@ -32,7 +32,12 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                     value => TransactionId.From(value))
                 .ValueGeneratedNever();
 
-            builder.Property(x => x.LockedAmount).IsRequired();
+            builder.OwnsOne(x => x.LockedAmount, m =>
+            {
+                m.Property(p => p.Amount).HasColumnName("LocedAmount");
+                m.Property(p => p.Currency).HasColumnName("LocedCurrency");
+            });
+
         }
     }
 

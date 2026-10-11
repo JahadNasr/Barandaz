@@ -55,7 +55,7 @@ namespace Barandaz.Application.Customer.Commands.RegisterCustomer
             Result<Barandaz.Domian.Customer.Customer>  res= Barandaz.Domian.Customer.Customer.Register
                 (
                     id: CustomerId.From(_idGenerator.GetId()),
-                    userId: request.UserId,
+                    userId: UserId.From(request.UserId),
                     name: request.Name,
                     lastName: request.LastName,
                     nationalCode: NationalCode.Create(request.NationalCode),

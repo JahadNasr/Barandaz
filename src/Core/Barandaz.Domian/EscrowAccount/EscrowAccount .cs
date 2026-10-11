@@ -1,4 +1,5 @@
 ﻿using Barandaz.Domian.Common;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.EscrowAccount.Events;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Transactions;
@@ -13,8 +14,8 @@ namespace Barandaz.Domian.EscrowAccount
     public sealed class EscrowAccount : AggregateRoot<EscrowAccountId>
     {
         public TransactionId TransactionId { get; private set; } = default!;
-        public long BuyerId { get; private set; }
-        public long SellerId { get; private set; }
+        public CustomerId BuyerId { get; private set; }
+        public CustomerId SellerId { get; private set; }
         public long? ClearingHouseId { get; private set; }
 
         public Money LockedAmount { get; private set; } = default!;
@@ -30,8 +31,8 @@ namespace Barandaz.Domian.EscrowAccount
 
         private EscrowAccount(
             TransactionId transactionId,
-            long buyerId,
-            long sellerId,
+            CustomerId buyerId,
+            CustomerId sellerId,
             Money lockedAmount,
             long? clearingHouseId) : base(EscrowAccountId.Empty)
         {
@@ -48,19 +49,19 @@ namespace Barandaz.Domian.EscrowAccount
 
         public static EscrowAccount Open(
             TransactionId transactionId,
-            long buyerId,
-            long sellerId,
+            CustomerId buyerId,
+            CustomerId sellerId,
             Money lockedAmount,
             long? clearingHouseId = null)
         {
-            if (buyerId <= 0)
+            if (buyerId.Value <= 0)
                 throw new DomainValidationException(ErrorCodes.InvalidBuyer, "BuyerId is invalid.");
            
-            if (sellerId <= 0)
+            if (sellerId.Value <= 0)
                
             throw new DomainValidationException(ErrorCodes.InvalidSeller, "SellerId is invalid");
 
-            if (buyerId == sellerId)
+            if (buyerId.Value == sellerId.Value)
              
             throw new DomainValidationException(ErrorCodes.BuyerSellerSame, "Buyer and seller cannot be the same.");
 
@@ -73,8 +74,8 @@ namespace Barandaz.Domian.EscrowAccount
             escrow.AddDomainEvent(new EscrowAccountOpenedEvent(
                 escrow.Id,
                 transactionId,
-                buyerId,
-                sellerId,
+                buyerId.Value,
+                sellerId.Value,
                 lockedAmount,
                 escrow.OpenedAt));
 
@@ -107,7 +108,7 @@ namespace Barandaz.Domian.EscrowAccount
             Status = EscrowStatus.Settled;
             SettledAt = DateTime.UtcNow;
 
-            AddDomainEvent(new EscrowSettledEvent(Id, SellerId, LockedAmount, SettledAt.Value));
+            AddDomainEvent(new EscrowSettledEvent(Id, SellerId.Value, LockedAmount, SettledAt.Value));
         }
 
         public void Release()
@@ -120,7 +121,7 @@ namespace Barandaz.Domian.EscrowAccount
             Status = EscrowStatus.Released;
             ReleasedAt = DateTime.UtcNow;
 
-            AddDomainEvent(new EscrowReleasedEvent(Id, BuyerId, LockedAmount, ReleasedAt.Value));
+            AddDomainEvent(new EscrowReleasedEvent(Id, BuyerId.Value, LockedAmount, ReleasedAt.Value));
         }
 
         public void Cancel()

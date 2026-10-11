@@ -1,5 +1,6 @@
 ﻿using Barandaz.Domian.Customer.Events;
 using Barandaz.Domian.Framework;
+using Barandaz.Domian.User;
 using MediatR;
 using System;
 using System.Collections.Generic;

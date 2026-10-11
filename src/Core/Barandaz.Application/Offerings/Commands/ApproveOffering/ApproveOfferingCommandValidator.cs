@@ -15,9 +15,9 @@ namespace Barandaz.Application.Offerings.Commands.ApproveOffering
                 .NotEmpty()
                 .WithMessage("شناسه عرضه الزامی است.");
 
-            RuleFor(x => x.BrokerId)
+            RuleFor(x => x.BrokerId.Value)
                 .GreaterThan(0)
-                .When(x => x.BrokerId.HasValue)
+                .When(x => x.BrokerId.Value != null)
                 .WithMessage("شناسه کارگزار نامعتبر است.");
         }
     }

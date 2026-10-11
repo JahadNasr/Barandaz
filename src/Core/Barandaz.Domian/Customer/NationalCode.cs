@@ -20,7 +20,7 @@ namespace Barandaz.Domian.Customer
         {
             if (string.IsNullOrWhiteSpace(code))
                 throw new NullReferenceException("کد ملی نمیتواند خاالی باشد .");
-            if (code.All(char.IsDigit) || code.Length is not 10)
+            if (!code.All(char.IsDigit) || code.Length is not 10)
                 throw new InvalidOperationException("فرمت کد ملی اشتباه است .");
             return new NationalCode(code);
         }

@@ -37,10 +37,7 @@ namespace Barandaz.Infrastructure.SqlServer.Users
 
         public async Task<User?> GetByPhoneNumberAsync(Phone phone, CancellationToken ct = default)
         {
-            if (phone == null)
-                throw new NullReferenceException();
-
-            return await _context.Users.SingleOrDefaultAsync(x => x.PhoneNumber == phone);
+            return await _context.Users.SingleOrDefaultAsync(x => x.PhoneNumber.Value == phone.Value);
         }
 
         public async void Remove(User entity)

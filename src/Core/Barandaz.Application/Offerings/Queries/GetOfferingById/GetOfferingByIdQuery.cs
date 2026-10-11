@@ -1,6 +1,7 @@
 ﻿using Barandaz.Application.Extensions.Behaviors.QueryCahing;
 using Barandaz.Application.Framework.Queries;
 using Barandaz.Application.Offerings.Queries.Common;
+using Barandaz.Domian.Broker;
 using Barandaz.Domian.Framework;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Application.Offerings.Queries.GetOfferingById;
 
-    public sealed record GetOfferingByIdQuery(long Id) : ICachedQuery<Result<OfferingDto>> 
+    public sealed record GetOfferingByIdQuery(BrokerId Id) : ICachedQuery<Result<OfferingDto>> 
    
 {
     public string CacheKey => $"GET_Offering_QUERY_BY_ID_{Id}";

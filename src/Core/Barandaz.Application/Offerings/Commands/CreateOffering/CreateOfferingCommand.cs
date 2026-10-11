@@ -1,6 +1,8 @@
 ﻿using Barandaz.Application.Framework.Commands;
 using Barandaz.Domian.Common;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Offering;
+using Barandaz.Domian.Product;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +15,7 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
       long BrokerId,
       long supplierId ,
       string ProductTypeName,
-    int ProductId,
+    long ProductId,
       decimal BasePrice,
       decimal totalWeight,
       decimal MinOrderQuantity,

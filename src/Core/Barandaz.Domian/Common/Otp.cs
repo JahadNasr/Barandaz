@@ -11,7 +11,12 @@ namespace Barandaz.Domian.Common
     {
         public string Code { get;}
         public DateTime ExpiredAt { get; }
-    
+
+        private Otp()
+        {
+            
+        }
+
         private Otp(string code, DateTime expiredAt)
         {
             Code = code;

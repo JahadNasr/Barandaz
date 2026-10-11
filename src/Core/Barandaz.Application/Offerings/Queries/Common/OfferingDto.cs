@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Barandaz.Domian.Broker;
+using Barandaz.Domian.Customer;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,8 +12,8 @@ namespace Barandaz.Application.Offerings.Queries.Common
     {
         public long Id { get; set; }
         // اطلاعات اصلی
-        public long SupplierId { get; set; }
-        public long? SupplierBrokerId { get; set; }
+        public CustomerId SupplierId { get; set; }
+        public BrokerId? SupplierBrokerId { get; set; }
         public string ProductType { get; set; } = default!;
         public string QualityGrade { get; set; } = default!;
         public int PackagingTypeId { get; set; }

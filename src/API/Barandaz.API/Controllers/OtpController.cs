@@ -18,7 +18,7 @@ namespace Barandaz.API.Controllers
             _mediator = mediator;
         }
 
-        [HttpPost]
+        [HttpPost("request")]
         public async Task<IActionResult> RequestOtp([FromBody] RequestOtpCommand command)
         {
             Result result = await _mediator.Send(command);

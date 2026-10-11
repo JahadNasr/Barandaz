@@ -26,8 +26,6 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                     value => BrokerCreditId.From(value))
                 .ValueGeneratedNever();
 
-            builder.Property(x => x.TotalCredit).IsRequired();
-            builder.Property(x => x.LockedCredit).IsRequired();
 
             builder.Property(x => x.CreditStatus)
                 .HasConversion(
@@ -36,6 +34,39 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 )
                 .HasMaxLength(20)
                 .IsRequired();
+
+            builder.OwnsOne(x => x.LockedCredit, m =>
+            {
+                m.Property(e => e.Amount).HasColumnName("LockedAmount");
+                m.Property(e => e.Currency).HasColumnName("LockedCurrency");
+            });
+
+            builder.OwnsOne(x => x.TotalCredit, m =>
+            {
+                m.Property(e => e.Amount).HasColumnName("TotalCrditAmount");
+                m.Property(e => e.Currency).HasColumnName("TotalCreditCurrency");
+            });
+
+            builder.OwnsMany(c => c.ActiveLocks, activeLock =>
+            {
+                activeLock.ToTable("ActiveLocks");
+                activeLock.WithOwner().HasForeignKey("BrokerCreditId");
+                activeLock.Property<long>("Id").ValueGeneratedOnAdd();
+                activeLock.HasKey("Id");
+                activeLock.Property(l => l.SupplyId).IsRequired();
+                activeLock.Property(l => l.LockedAt).IsRequired();
+
+                // Money داخل ActiveLock
+                activeLock.OwnsOne(l => l.Amount, money =>
+                {
+                    money.Property(m => m.Amount)
+                        .HasColumnName("Amount")
+                        .HasPrecision(18, 2);
+                    money.Property(m => m.Currency)
+                        .HasColumnName("Currency")
+                        .HasMaxLength(3);
+                });
+            });
         }
     }
 

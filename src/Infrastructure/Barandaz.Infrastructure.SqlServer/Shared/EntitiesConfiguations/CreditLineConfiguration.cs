@@ -31,8 +31,79 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .HasMaxLength(20)
                 .IsRequired();
 
-           
+            builder.OwnsOne(c => c.CreditLimit, money =>
+            {
+                money.Property(m => m.Amount)
+                    .HasColumnName("CreditLimit_Amount")
+                    .HasPrecision(18, 2);
+                money.Property(m => m.Currency)
+                    .HasColumnName("CreditLimit_Currency")
+                    .HasMaxLength(3);
+            });
+
+            // ─── Money ۲: ReservedCredit ────────────────────────────
+            builder.OwnsOne(c => c.ReservedCredit, money =>
+            {
+                money.Property(m => m.Amount)
+                    .HasColumnName("ReservedCredit_Amount")
+                    .HasPrecision(18, 2);
+                money.Property(m => m.Currency)
+                    .HasColumnName("ReservedCredit_Currency")
+                    .HasMaxLength(3);
+            });
+
+            // ─── Money ۳: UsedCredit ────────────────────────────────
+            builder.OwnsOne(c => c.UsedCredit, money =>
+            {
+                money.Property(m => m.Amount)
+                    .HasColumnName("UsedCredit_Amount")
+                    .HasPrecision(18, 2);
+                money.Property(m => m.Currency)
+                    .HasColumnName("UsedCredit_Currency")
+                    .HasMaxLength(3);
+            });
+            builder.OwnsMany(c => c.ActiveReservations, reservation =>
+            {
+                reservation.ToTable("ActiveReservations");
+
+                // کلید مصنوعی (چون ActiveReservation هویت مستقل ندارد)
+                reservation.WithOwner()
+                    .HasForeignKey("CreditLineId");
+
+                reservation.Property<long>("Id")
+                    .ValueGeneratedOnAdd();
+
+                reservation.HasKey("Id");
+
+                reservation.Property(r => r.OrderId)
+                    .IsRequired();
+
+                reservation.Property(r => r.ReservedAt)
+                    .IsRequired();
+
+                // Money داخل ActiveReservation
+                reservation.OwnsOne(r => r.Amount, money =>
+                {
+                    money.Property(m => m.Amount)
+                        .HasColumnName("Amount")
+                        .HasPrecision(18, 2);
+
+                    money.Property(m => m.Currency)
+                        .HasColumnName("Currency")
+                        .HasMaxLength(3);
+                });
+            });
+
+            // AvailableCredit محاسباتی است و نباید map شود
+            builder.Ignore(c => c.AvailableCredit);
+
+            // _activeReservations فیلد خصوصی است — از طریق ActiveReservations map می‌شود
+            builder.Metadata
+                .FindNavigation(nameof(CreditLine.ActiveReservations))!
+                .SetPropertyAccessMode(PropertyAccessMode.Field);
         }
+
+
     }
 
     public static class CreditLineStatusConvertor

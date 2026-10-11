@@ -26,7 +26,7 @@ namespace Barandaz.Application.Offerings.Queries.GetOfferingById
         {
             var offering = await _context.Set<Domian.Offering.Offering>()
            .AsNoTracking()
-           .Where(x => x.Id.Value == request.Id && !x.IsDeleted)
+           .Where(x => x.Id.Value == request.Id.Value && !x.IsDeleted)
            .Select(x => new OfferingDto
            {
                Id = x.Id.Value,

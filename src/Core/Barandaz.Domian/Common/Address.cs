@@ -13,6 +13,11 @@ namespace Barandaz.Domian.Common
         public string Province { get;}
         public string City { get;}
 
+        private Address()
+        {
+
+        }
+
         private Address(string address , string province , string city)
         {
             HomeAddress = address;
