@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.Framework;
+﻿using Barandaz.Domian.Category;
+using Barandaz.Domian.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +12,7 @@ namespace Barandaz.Domian.Product
     {
         
         public string Name { get; private set; }
-        public long CategoryId { get; private set; }
+        public CategoryId CategoryId { get; private set; }
         public string Description { get; private set; }
 
         /// <summary>
@@ -48,7 +49,7 @@ namespace Barandaz.Domian.Product
         {
             Id = id;
             Name = name;
-            CategoryId = categoryId;
+            CategoryId = CategoryId.From(categoryId);
             Description = description;
             ImageUrl = imageUrl;
             UnitOfMeasure = unitOfMeasure;

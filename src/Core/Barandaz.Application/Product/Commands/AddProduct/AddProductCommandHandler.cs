@@ -15,12 +15,18 @@ namespace Barandaz.Application.Product.Commands.AddProduct
     public class AddProductCommandHandler : IRequestHandler<AddProductCommand, Result<long>>
     {
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IProductRepository _productRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IIdGenerator<long> _idGenerator;
 
-        public AddProductCommandHandler(ICategoryRepository categoryRepository , IIdGenerator<long> idGenerator)
+        public AddProductCommandHandler
+            (ICategoryRepository categoryRepository , IIdGenerator<long> idGenerator 
+            , IProductRepository productRepository , IUnitOfWork unitOfWork)
         {
             _categoryRepository = categoryRepository;
             _idGenerator = idGenerator;
+            _productRepository = productRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Result<long>> Handle(AddProductCommand request, CancellationToken cancellationToken)
@@ -39,6 +45,9 @@ namespace Barandaz.Application.Product.Commands.AddProduct
                     request.FeePercentage , 
                     request.PenaltyPercentage
                 );
+
+            await _productRepository.AddAsync( product );
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success<long>(product.Id.Value);
         }

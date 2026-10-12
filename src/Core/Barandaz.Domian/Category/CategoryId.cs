@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Barandaz.Domian.Category
-{
+{ 
     public sealed record CategoryId
     {
         public long Value { get; }

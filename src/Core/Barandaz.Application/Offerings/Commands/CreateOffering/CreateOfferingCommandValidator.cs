@@ -11,8 +11,10 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
     {
         public CreateOfferingCommandValidator()
         {
-            RuleFor(x => x.BrokerId).GreaterThan(0).WithMessage("کد کارگزار نمیتواند صفر باشد");
             RuleFor(x => x.ProductTypeName).NotEmpty().WithMessage("نام محصول نمیتواند صفر باشد");
+            RuleFor(x => x.DeliveryAddress).NotEmpty().WithMessage("ادرس تحویل نمیتواند صفر باشد");
+            RuleFor(x => x.DeliveryProvince).NotEmpty().WithMessage("ادرس تحویل نمیتواند صفر باشد");
+            RuleFor(x => x.DeliveryCity).NotEmpty().WithMessage("ادرس تحویل نمیتواند صفر باشد");
             RuleFor(x => x.BasePrice).GreaterThan(0).WithMessage("قبمت واحد نمیتواند صفر باشد");
             RuleFor(x => x.MinOrderQuantity).GreaterThan(0).WithMessage("حداقل سفارش نمیتواند صفر باشد");
            

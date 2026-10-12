@@ -11,9 +11,9 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
 {
-    public class ProductConfiguration : IEntityTypeConfiguration<Product>
+    public class ProductConfiguration : IEntityTypeConfiguration<Domian.Product.Product>
     {
-        public void Configure(EntityTypeBuilder<Product> builder)
+        public void Configure(EntityTypeBuilder<Domian.Product.Product> builder)
         {
             builder.ToTable("Products");
             builder.HasKey(x => x.Id);
@@ -39,6 +39,14 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .WithOne()
                 .HasForeignKey<Offering>(x => x.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Property(x => x.CategoryId)
+                .IsRequired();
+
+            builder.HasOne(x => x.Category)
+                .WithMany()
+                .HasForeignKey(x => x.CategoryId)  
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 

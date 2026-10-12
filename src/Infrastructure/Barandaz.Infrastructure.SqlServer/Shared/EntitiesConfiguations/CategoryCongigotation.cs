@@ -9,9 +9,9 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
 {
-    public class CategoryConfiguration : IEntityTypeConfiguration<Category>
+    public class CategoryConfiguration : IEntityTypeConfiguration<Domian.Category.Category>
     {
-        public void Configure(EntityTypeBuilder<Category> builder)
+        public void Configure(EntityTypeBuilder<Domian.Category.Category> builder)
         {
             builder.ToTable("Categories");
             builder.HasKey(x => x.Id);
@@ -22,11 +22,15 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                     value => CategoryId.From(value))
                 .ValueGeneratedNever();
 
+            builder.HasIndex(c => new { c.Name, c.ParentId })
+                .IsUnique();
+
             builder.Property(x => x.ParentId)
                 .HasConversion(
-                    id => id!.Value,                        
-                    value => CategoryId.From(value))     
-                .IsRequired(false);                        
+                    v => v == null ? (long?)null : v.Value,          
+                    v => v == null ? null : CategoryId.From(v.Value) 
+                )
+                .IsRequired(false);
 
             builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
             builder.Property(x => x.Description).HasMaxLength(1000);
@@ -40,7 +44,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                    .OnDelete(DeleteBehavior.Restrict);  
 
             builder.Metadata
-                .FindNavigation(nameof(Category.Children))!
+                .FindNavigation(nameof(Domian.Category.Category.Children))!
                 .SetPropertyAccessMode(PropertyAccessMode.Field);
 
             builder.HasIndex(x => x.ParentId);

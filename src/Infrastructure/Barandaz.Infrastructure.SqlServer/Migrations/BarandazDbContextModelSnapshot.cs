@@ -101,6 +101,10 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
 
                     b.HasIndex("ParentId");
 
+                    b.HasIndex("Name", "ParentId")
+                        .IsUnique()
+                        .HasFilter("[ParentId] IS NOT NULL");
+
                     b.ToTable("Categories", (string)null);
                 });
 
@@ -255,10 +259,6 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("DeliveryLocation")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("DeliveryTimeInDays")
                         .HasColumnType("int");
 
@@ -336,9 +336,6 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("CategoryId1")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(750)
@@ -369,7 +366,7 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId1");
+                    b.HasIndex("CategoryId");
 
                     b.ToTable("Products", (string)null);
                 });
@@ -428,25 +425,6 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                         .WithOne("Broker")
                         .HasForeignKey("Barandaz.Domian.Broker.Broker", "UserId1");
 
-                    b.OwnsOne("Barandaz.Domian.Customer.NationalCode", "NationalCode", b1 =>
-                        {
-                            b1.Property<long>("BrokerId")
-                                .HasColumnType("bigint");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("nvarchar(100)")
-                                .HasColumnName("NationalCode");
-
-                            b1.HasKey("BrokerId");
-
-                            b1.ToTable("Brokers");
-
-                            b1.WithOwner()
-                                .HasForeignKey("BrokerId");
-                        });
-
                     b.OwnsOne("Barandaz.Domian.Common.Address", "Address", b1 =>
                         {
                             b1.Property<long>("BrokerId")
@@ -469,6 +447,25 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .HasMaxLength(100)
                                 .HasColumnType("nvarchar(100)")
                                 .HasColumnName("Address_Province");
+
+                            b1.HasKey("BrokerId");
+
+                            b1.ToTable("Brokers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BrokerId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Customer.NationalCode", "NationalCode", b1 =>
+                        {
+                            b1.Property<long>("BrokerId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("NationalCode");
 
                             b1.HasKey("BrokerId");
 
@@ -805,6 +802,34 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .HasForeignKey("OfferingId");
                         });
 
+                    b.OwnsOne("Barandaz.Domian.Common.Address", "DeliveryLocation", b1 =>
+                        {
+                            b1.Property<long>("OfferingId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("DeliveryCity");
+
+                            b1.Property<string>("HomeAddress")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("DeliveryAddress");
+
+                            b1.Property<string>("Province")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("DeliveryProvince");
+
+                            b1.HasKey("OfferingId");
+
+                            b1.ToTable("Offerings");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OfferingId");
+                        });
+
                     b.OwnsOne("Barandaz.Domian.Common.Weight", "MinimumOrderWeight", b1 =>
                         {
                             b1.Property<long>("OfferingId")
@@ -951,6 +976,9 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.Navigation("BasePrice")
                         .IsRequired();
 
+                    b.Navigation("DeliveryLocation")
+                        .IsRequired();
+
                     b.Navigation("MinimumOrderWeight")
                         .IsRequired();
 
@@ -974,8 +1002,8 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                 {
                     b.HasOne("Barandaz.Domian.Category.Category", "Category")
                         .WithMany()
-                        .HasForeignKey("CategoryId1")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Category");

@@ -12,7 +12,6 @@ using System.Threading.Tasks;
 namespace Barandaz.Application.Offerings.Commands.CreateOffering
 {
     public record CreateOfferingCommand(
-      long BrokerId,
       long supplierId ,
       string ProductTypeName,
     long ProductId,
@@ -20,11 +19,12 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
       decimal totalWeight,
       decimal MinOrderQuantity,
       SupplyChannel Channel,
-      DateTime expiryDate ,
    int QualityStandardId ,
    string QualityGradeName ,
+   string DeliveryProvince ,
+   string DeliveryCity ,
+   string DeliveryAddress ,
    int deliveryTimeInDays,
-   string description ,
    int PackageTypeId
 
   ) : ICommand<long>; // returns new Offering Id

@@ -58,12 +58,17 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .HasMaxLength(20)
                 .IsRequired();
 
-            builder.Property(x => x.DeliveryLocation).IsRequired();
-
             builder.OwnsOne(x => x.QualityGrade, q =>
             {
                 q.Property(a => a.StandardId).HasColumnName("StandardId");
                 q.Property(a => a.GradeName).HasColumnName("GradeName");
+            });
+
+            builder.OwnsOne(x => x.DeliveryLocation, q =>
+            {
+                q.Property(a => a.Province).HasColumnName("DeliveryProvince");
+                q.Property(a => a.City).HasColumnName("DeliveryCity");
+                q.Property(a => a.HomeAddress).HasColumnName("DeliveryAddress");
             });
 
             builder.OwnsOne(x => x.TotalWeight, t =>

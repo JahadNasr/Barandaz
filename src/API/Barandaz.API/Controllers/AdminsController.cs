@@ -1,5 +1,7 @@
 ﻿using Barandaz.Application.Admin.Commands.ApproveCustomer;
 using Barandaz.Application.Admin.Commands.RejectCustomer;
+using Barandaz.Application.Category.Commands.AddCategory;
+using Barandaz.Application.Product.Commands.AddProduct;
 using Barandaz.Domian.Framework;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -31,6 +33,22 @@ namespace Barandaz.API.Controllers
             Result res = await _mediator.Send(command , ct);
 
             return res.IsSuccess ? Ok() : BadRequest(res.Error);
+        }
+
+        [HttpPost("product")]
+        public async Task<IActionResult> AddProduct([FromBody] AddProductCommand command , CancellationToken ct)
+        {
+            Result<long> res = await _mediator.Send(command , ct);
+
+            return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
+        }
+
+        [HttpPost("category")]
+        public async Task<IActionResult> AddCategory([FromBody] AddCategoryCommand command , CancellationToken ct)
+        {
+            Result<long> res = await _mediator.Send(command , ct);
+
+            return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
         }
     }
 }

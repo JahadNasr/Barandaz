@@ -23,7 +23,7 @@ namespace Barandaz.Domian.Offering
         public bool IsAggregated => ParentOfferingId.HasValue;
         public SettlementType Settlement { get; private set; }
         public CommissionPayer CommissionPayer { get; private set; }
-        public string DeliveryLocation { get; private set; }
+        public Address DeliveryLocation { get; private set; }
         public DateTimeOffset? AuctionStartTime { get; private set; } // زمان شروع معامله روی تابلو
         public DateTimeOffset? AuctionEndTime { get; private set; }   // زمان پایان معامله
 
@@ -71,6 +71,7 @@ namespace Barandaz.Domian.Offering
             Weight minimumOrderWeight,
             Money basePrice,
             int deliveryTimeInDays,
+            Address deliveryLocation , 
             SupplyChannel supplyChannel,
             ProductType productType,
             DateTime? expiryDate = null,
@@ -80,6 +81,7 @@ namespace Barandaz.Domian.Offering
             Id = id;
             SupplierId = supplierId;
             SupplierBrokerId = supplierBrokerId;
+            DeliveryLocation = deliveryLocation;
             ProductId = productId;
             QualityGrade = qualityGrade;
             PackagingTypeId = packagingTypeId;
@@ -110,6 +112,7 @@ namespace Barandaz.Domian.Offering
             Weight minimumOrderWeight,
             Money basePrice,
             int deliveryTimeInDays,
+            Address deliveryLOcation ,
             SupplyChannel supplyChannel,
             ProductType productType,
             DateTime? expiryDate = null,
@@ -126,6 +129,7 @@ namespace Barandaz.Domian.Offering
                 minimumOrderWeight,
                 basePrice,
                 deliveryTimeInDays,
+                deliveryLOcation ,
                 supplyChannel,
                 productType,
                 expiryDate,

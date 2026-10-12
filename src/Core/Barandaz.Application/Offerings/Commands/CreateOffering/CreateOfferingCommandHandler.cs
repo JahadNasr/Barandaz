@@ -44,6 +44,7 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
             var totalWeight = Weight.Create(command.totalWeight);
             var minimumOrderWeight = Weight.Create(command.MinOrderQuantity);
             var productType = ProductType.Create((int)command.ProductId, command.ProductTypeName);
+            var deliveryLocation = Address.Create(command.DeliveryProvince, command.DeliveryCity, command.DeliveryAddress);
           
 
             var basePrice = Money.Create(command.BasePrice);
@@ -57,6 +58,7 @@ namespace Barandaz.Application.Offerings.Commands.CreateOffering
                minimumOrderWeight ,
                basePrice , 
                command.deliveryTimeInDays , 
+               deliveryLocation ,
                command.Channel ,
                productType
             );
