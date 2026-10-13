@@ -2,6 +2,7 @@
 using Barandaz.Domian.Broker;
 using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
+using Barandaz.Domian.User;
 using Barandaz.Infrastructure.SqlServer.Shared;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -32,9 +33,9 @@ namespace Barandaz.Infrastructure.SqlServer.Broker
             return await _context.Brokers.SingleOrDefaultAsync(x => x.Id == id, ct);
         }
 
-        public async Task<Result<Domian.Broker.Broker>> GetByUserIdAsync(long userId, CancellationToken ct = default)
+        public async Task<Domian.Broker.Broker> GetByUserIdAsync(UserId userId, CancellationToken ct = default)
         {
-            return await _context.Brokers.SingleOrDefaultAsync(x => x.UserId.Value == userId, ct);
+            return await _context.Brokers.SingleOrDefaultAsync(x => x.UserId == userId, ct);
         }
 
         public async void Remove(Domian.Broker.Broker entity)

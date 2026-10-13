@@ -1,4 +1,5 @@
 ﻿using Barandaz.Application.Offerings.Commands.CreateOffering;
+using Barandaz.Application.Offerings.Commands.SelectSupplierBeoker;
 using Barandaz.Application.Offerings.Queries.GetOfferingById;
 using Barandaz.Domian.Broker;
 using MediatR;
@@ -20,6 +21,13 @@ namespace Barandaz.API.Controllers
 
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateOfferingCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost("selectbroker")]
+        public async Task<IActionResult> SelectBroker([FromBody] SelectSupplierBeokerCommand command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);

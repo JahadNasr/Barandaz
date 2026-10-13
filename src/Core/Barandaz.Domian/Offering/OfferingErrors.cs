@@ -108,6 +108,14 @@ namespace Barandaz.Domian.Offering
          {
              ["Status"] = status
          });
+        public static Error OfferingAlreadyHasBroker(string status)
+     => Error.Create(
+         code: "Offering.OfferingAlreadyHasBroker",
+         message: "عرضه در حال حاضر یک کارگزار دارد و نمیتوان کارگزار دیگری برای ان انتخاب کرد",
+         details: new Dictionary<string, object>
+         {
+             ["Status"] = status
+         });
     }
 
 

@@ -1,4 +1,6 @@
 ﻿using Barandaz.Application.Contract.Persistence.IRepositories;
+using Barandaz.Application.DTO.Broker;
+using Barandaz.Domian.Broker;
 using Barandaz.Domian.Offering;
 using Barandaz.Infrastructure.SqlServer.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -24,17 +26,34 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
             await _context.Offerings.AddAsync(entity, ct);
         }
 
-        public async Task<Offering?> GetByIdAsync(long id, CancellationToken ct = default)
+        public async Task<Offering?> GetByIdAsync(OfferingId id, CancellationToken ct = default)
         {
             return await _context.Offerings
-                .FirstOrDefaultAsync(x => x.Id.Value == id, ct);
+                .FirstOrDefaultAsync(x => x.Id == id, ct);
         }
 
-        public async Task<IReadOnlyList<Offering>> GetByBrokerIdAsync(long brokerId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<Offering>> GetByBrokerIdAsync(BrokerId brokerId, CancellationToken ct = default)
         {
             return await _context.Offerings
-                .Where(x => x.SupplierBrokerId.Value == brokerId)
+                .Where(x => x.SupplierBrokerId == brokerId)
                 .ToListAsync(ct);
+        }
+        public async Task<ICollection<OfferingRequestDto>> GetBrokerOfferingRequestsAsync(BrokerId brokerId, CancellationToken ct = default)
+        {
+            return await _context.Offerings
+                .AsNoTracking()
+                .Where(x => x.SupplierBrokerId == brokerId && x.Status == OfferingStatus.Draft)
+                .Select(y => new OfferingRequestDto
+                {
+                    OfferingId = y.Id.Value,
+                    ProductId = y.ProductId.Value,
+                    SupplierId = y.SupplierId.Value,
+                    ProductName = y.ProductType.Name,
+                    TotalWeight = y.TotalWeight.Value,
+                    UnitOfMeasure = y.TotalWeight.Unit , 
+                    BasePrice = y.BasePrice.Amount
+                })
+                .ToListAsync();
         }
 
         public void Update(Offering entity)

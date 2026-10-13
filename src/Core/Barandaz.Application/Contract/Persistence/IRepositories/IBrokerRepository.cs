@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Application.Contract.Persistence.IRepositories
 {
-    public interface IBrokerRepository : IRepository<Broker , BrokerId>
+    public interface IBrokerRepository : IRepository<Domian.Broker.Broker , BrokerId>
     {
-        Task<Result<Domian.Broker.Broker>> GetByUserIdAsync(long userId , CancellationToken ct);
+        Task<Domian.Broker.Broker> GetByUserIdAsync(UserId userId , CancellationToken ct);
     }
 }

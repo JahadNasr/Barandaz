@@ -22,7 +22,7 @@ namespace Barandaz.Application.Transactions.RegisterPurchase
     {
         public async Task<Result<RegisterPurchaseResult>> Handle(RegisterPurchaseCommand cmd, CancellationToken ct)
         {
-            var offering = await offeringRepository.GetByIdAsync(cmd.OfferingId, ct)
+            var offering = await offeringRepository.GetByIdAsync(OfferingId.From(cmd.OfferingId), ct)
                 ?? throw new NotFoundException(nameof(Offering), cmd.OfferingId);
 
             var weight = Weight.Create(cmd.Quantity, offering.TotalWeight.Unit);  

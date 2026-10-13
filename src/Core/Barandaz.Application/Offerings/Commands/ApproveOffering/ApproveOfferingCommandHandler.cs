@@ -30,10 +30,10 @@ namespace Barandaz.Application.Offerings.Commands.ApproveOffering
    
         public async Task<Result> Handle(ApproveOfferingCommand request, CancellationToken cancellationToken)
         {
-            var offering = await _offeringRepository.GetByIdAsync(request.OfferingId, cancellationToken);
+            var offering = await _offeringRepository.GetByIdAsync(OfferingId.From(request.OfferingId), cancellationToken);
 
             if (offering is null)
-                return Result.Failure(OfferingErrors.NotFound(request.OfferingId));
+                return Result.Failure(OfferingErrors.OfferingNotFoundError());
 
             offering.Approve(request.BrokerId);
 

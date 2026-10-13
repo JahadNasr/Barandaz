@@ -150,6 +150,18 @@ namespace Barandaz.Domian.Offering
             return Result.Success();
         }
 
+        public Result SelectSupplierBroker(BrokerId? brokerId)
+        {
+            if (Status != OfferingStatus.Draft)
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+            if (SupplierBrokerId is not null)
+                return Result.Failure(OfferingErrors.OfferingAlreadyHasBroker("Already has broker"));
+            BrokerApprovedAt = DateTime.UtcNow;
+            SupplierBrokerId = brokerId;
+
+            return Result.Success();
+        }
+
         public Result Reserve(Weight weight)
         {
             if (Status != OfferingStatus.Available && Status != OfferingStatus.PartiallyReserved)
