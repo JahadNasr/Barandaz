@@ -1,4 +1,5 @@
 ﻿using Barandaz.Application.Contract.Persistence.IRepositories;
+using Barandaz.Application.DTO.Product;
 using Barandaz.Domian.Product;
 using Barandaz.Infrastructure.SqlServer.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,15 @@ namespace Barandaz.Infrastructure.SqlServer.Product
         }
         public async Task AddAsync(Domian.Product.Product entity, CancellationToken ct = default)
             => await _context.Products.AddAsync(entity, ct);
+
+        public async Task<List<ProductDto>> GetAll() =>
+            await _context.Products
+                .AsNoTracking()
+                .Select(x => new ProductDto
+                {
+                    ProductId = x.Id.Value.ToString(),
+                    ProductName = x.Name
+                }).ToListAsync();
 
         public async Task<Domian.Product.Product?> GetByIdAsync(ProductId id, CancellationToken ct = default)
             => await _context.Products.SingleOrDefaultAsync(x => x.Id.Value == id.Value , ct);

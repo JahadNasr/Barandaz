@@ -11,6 +11,6 @@ namespace Barandaz.Application.Broker.Queries.GetOfferingRequests
 {
     public class GetOfferingRequestsQuery : IRequest<Result<ICollection<OfferingRequestDto>>>
     {
-        public long BrokerId { get; set; }
+        public string UserId { get; set; }
     }
 }

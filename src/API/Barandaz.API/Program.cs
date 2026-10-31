@@ -1,10 +1,9 @@
 using Barandaz.API.Extensions;
-using Barandaz.Application.Extensions.DependencyInjection;
+using Barandaz.Application;
 using Barandaz.Infrastructure.Caching.DependencyInjection;
+using Barandaz.Infrastructure.SimpleDateTime.DependencyInjection;
 using Barandaz.Infrastructure.SnowflakeIdGenerators.DependencyInjection;
 using Barandaz.Infrastructure.SqlServer;
-using Barandaz.Infrastructure.SimpleDateTime.DependencyInjection;
-using Barandaz.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +14,10 @@ builder.Services
     .RegisterSnowflakeIdGeneratorService(1)
     .RegisterDateTimeProvider()
     .AddWebApiServices(builder.Configuration);
+
 var app = builder.Build();
+
+app.UseMiddleware<Barandaz.API.Framework.GlobalExceptionHandlerMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -26,8 +28,15 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.ConfigurePipeline();
+app.UseHttpsRedirection();
+
+app.UseRouting();
+
+app.UseCors("Frontend");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
 
 app.Run();
-
-

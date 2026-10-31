@@ -8,12 +8,12 @@ namespace Barandaz.Application.DTO.Broker
 {
     public class OfferingRequestDto
     {
-        public long OfferingId { get; set; }
-        public long SupplierId { get; set; }
-        public long ProductId { get; set; }
+        public string OfferingId { get; set; }
+        public string SupplierId { get; set; }
+        public string ProductId { get; set; }
         public string ProductName { get; set; }
         public string UnitOfMeasure { get; set; }
-        public decimal TotalWeight { get; set; }
+        public string TotalWeight { get; set; }
         public decimal BasePrice { get; set; }
     }
 }

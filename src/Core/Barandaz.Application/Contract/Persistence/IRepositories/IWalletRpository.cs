@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.Customer;
+﻿using Barandaz.Application.DTO.Customer;
+using Barandaz.Domian.Customer;
 using Barandaz.Domian.Framework;
 using Barandaz.Domian.Wallet;
 using System;
@@ -11,8 +12,9 @@ namespace Barandaz.Domian.IRepositories
 {
     public interface IWalletRepository
     {
-        Task<Result<Wallet.Wallet?>> GetByIdAsync(WalletId id, CancellationToken ct = default);
-        Task<Result<Wallet.Wallet?>> GetByCustomerIdAsync(CustomerId customerId, CancellationToken ct = default);
-        Task<Result> AddAsync(Wallet.Wallet wallet, CancellationToken ct = default);
+        Task<Wallet.Wallet?> GetByIdAsync(WalletId id, CancellationToken ct = default);
+        Task<CustomerWalletDto?> GetByCustomerIdAsync(CustomerId customerId, CancellationToken ct = default);
+        Task<CustomerBalanceDto?> GetCustomerBalenceAsync(CustomerId customerId, CancellationToken ct = default);
+        Task AddAsync(Wallet.Wallet wallet, CancellationToken ct = default);
     }
 }

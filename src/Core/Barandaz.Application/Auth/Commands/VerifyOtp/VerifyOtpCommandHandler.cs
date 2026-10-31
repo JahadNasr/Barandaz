@@ -62,11 +62,12 @@ namespace Barandaz.Application.Auth.Commands.VerifyOtp
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             AuthResponseDto response = new AuthResponseDto()
             {
+                UserId = user.Id.Value.ToString(),
                 AccessToken = accessToken,
                 RefreshToken = refreshToken.Token,
                 ExpiresIn = 2,
-                IsNewUser = user.Role == null,
-                UserRole = user.Role != null ? user.Role.ToString() : ""
+                IsNewUser = user.Role == UserRole.NotSet,
+                UserRole = user.Role.ToString()
             };
 
             return Result.Success(response);

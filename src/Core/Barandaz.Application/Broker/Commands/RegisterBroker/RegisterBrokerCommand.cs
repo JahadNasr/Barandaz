@@ -11,7 +11,7 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
 {
     public class RegisterBrokerCommand : IRequest<Result<long>>
     {
-        public long UserId { get; set; }
+        public string UserId { get; set; }
         public string Name { get; set; }
         public string LastName { get; set; }
         public string FatherName { get; set; }

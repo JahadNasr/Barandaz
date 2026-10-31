@@ -37,14 +37,18 @@ namespace Barandaz.API
                     };
                 });
 
-            services.AddAuthentication();
+
             services.AddCors(options =>
-                options.AddPolicy("Default" , policy => 
-                    policy.AllowAnyOrigin()
-                    .AllowAnyHeader()
-                    .AllowAnyMethod()
-                )
-            );
+            {
+                options.AddPolicy("Frontend", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:5174/")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
+
 
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen( c =>

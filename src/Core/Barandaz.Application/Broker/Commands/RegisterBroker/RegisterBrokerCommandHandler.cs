@@ -37,11 +37,13 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
 
         public async Task<Result<long>> Handle(RegisterBrokerCommand request, CancellationToken cancellationToken)
         {
-            Domian.Broker.Broker? broker = await _brokerRepository.GetByUserIdAsync(UserId.From(request.UserId) , cancellationToken);
+            if (!long.TryParse(request.UserId, out var userId))
+                return Result.Failure<long>(BrokerErrors.UserNotFoundError());
+            Domian.Broker.Broker? broker = await _brokerRepository.GetByUserIdAsync(UserId.From(userId) , cancellationToken);
             if (broker is not null)
                 return Result.Failure<long>(BrokerErrors.BrokerIsAlreadyExistError());
 
-            Domian.User.User? user = await _userRepository.GetByIdAsync(UserId.From(request.UserId) , cancellationToken);
+            Domian.User.User? user = await _userRepository.GetByIdAsync(UserId.From(userId) , cancellationToken);
             if (user is null)
                 return Result.Failure<long>(BrokerErrors.UserNotFoundError());
             if (user.Role is not UserRole.NotSet)
@@ -49,7 +51,7 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
 
             Result<Domian.Broker.Broker> res = Domian.Broker.Broker.Register(
                 BrokerId.From(_idGenerator.GetId()),
-                UserId.From(request.UserId) , 
+                UserId.From(userId) , 
                 request.Name , 
                 request.LastName , 
                 request.FatherName , 

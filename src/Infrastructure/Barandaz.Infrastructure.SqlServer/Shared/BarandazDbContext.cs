@@ -1,39 +1,79 @@
 ﻿using Barandaz.Application.Contract.Persistence;
 using Barandaz.Domian.Broker;
 using Barandaz.Domian.Customer;
+using Barandaz.Domian.Framework;
 using Barandaz.Domian.Offering;
 using Barandaz.Domian.User;
+using Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Barandaz.Infrastructure.SqlServer.Shared
 {
     public sealed class BarandazDbContext : DbContext, IApplicationDbContext
     {
-        public BarandazDbContext(DbContextOptions<BarandazDbContext> options) : base(options) { }
+        private readonly IMediator _mediator;
+
+
+        public BarandazDbContext(
+            DbContextOptions<BarandazDbContext> options,
+            IMediator? mediator = null)
+            : base(options)
+        {
+            _mediator = mediator;
+        }
 
         public DbSet<Offering> Offerings => Set<Offering>();
+        public DbSet<Broker_Credit> BrokerCredits => Set<Broker_Credit>();
+
         public DbSet<User> Users => Set<User>();
-        public DbSet<Barandaz.Domian.Customer.Customer> Customers => Set<Barandaz.Domian.Customer.Customer>();
-        public DbSet<Domian.Broker.Broker> Brokers => Set<Domian.Broker.Broker>();
-        public DbSet<Domian.Category.Category> Categories => Set<Domian.Category.Category>();
-        public DbSet<Domian.Product.Product> Products => Set<Domian.Product.Product>();
+
+        public DbSet<Barandaz.Domian.Customer.Customer> Customers
+            => Set<Barandaz.Domian.Customer.Customer>();
+
+        public DbSet<Domian.Broker.Broker> Brokers
+            => Set<Domian.Broker.Broker>();
+
+        public DbSet<Domian.Category.Category> Categories
+            => Set<Domian.Category.Category>();
+
+        public DbSet<Domian.Product.Product> Products
+            => Set<Domian.Product.Product>();
+
+        public DbSet<Domian.Wallet.Wallet> Wallets
+            => Set<Domian.Wallet.Wallet>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-           modelBuilder.ApplyConfigurationsFromAssembly(typeof(BarandazDbContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(
+                typeof(BarandazDbContext).Assembly);
 
             base.OnModelCreating(modelBuilder);
         }
 
-        // فعلاً SaveChangesAsync معمولی، بعداً اینجا را برای Outbox اورراید می‌کنیم
-        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public override async Task<int> SaveChangesAsync(
+    CancellationToken cancellationToken = default)
         {
-            // در آینده: اینجا متد SaveDomainEvents() را صدا خواهیم زد
+            var domainEvents = ChangeTracker
+                .Entries<IHasDomainEvents>()
+                .SelectMany(x => x.Entity.DomainEvents)
+                .ToList();
+
+            if (_mediator is not null)
+            {
+                foreach (var domainEvent in domainEvents)
+                {
+                    await _mediator.Publish(
+                        domainEvent,
+                        cancellationToken);
+                }
+
+                foreach (var entry in ChangeTracker.Entries<IHasDomainEvents>())
+                {
+                    entry.Entity.ClearDomainEvents();
+                }
+            }
+
             return await base.SaveChangesAsync(cancellationToken);
         }
     }

@@ -41,7 +41,7 @@ namespace Barandaz.Application.Customer.Commands.RegisterCustomer
             if (user is null)
                 return Result.Failure(CustomerErrors.UserNotRegisteredError());
 
-            Barandaz.Domian.Customer.Customer? customer = await _customerRepository.GetByUserIdAsync(request.UserId);
+            Barandaz.Domian.Customer.Customer? customer = await _customerRepository.GetByUserIdAsync(UserId.From(request.UserId));
             if(customer is  not null) 
             {
                 if (customer.Status == CustomerStatus.Approved)

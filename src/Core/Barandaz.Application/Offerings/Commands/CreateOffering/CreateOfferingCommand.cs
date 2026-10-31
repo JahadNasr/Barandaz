@@ -1,8 +1,10 @@
 ﻿using Barandaz.Application.Framework.Commands;
 using Barandaz.Domian.Common;
 using Barandaz.Domian.Customer;
+using Barandaz.Domian.Framework;
 using Barandaz.Domian.Offering;
 using Barandaz.Domian.Product;
+using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,20 +14,20 @@ using System.Threading.Tasks;
 namespace Barandaz.Application.Offerings.Commands.CreateOffering
 {
     public record CreateOfferingCommand(
-      long supplierId ,
+      string UserId,
       string ProductTypeName,
-    long ProductId,
+    string ProductId,
       decimal BasePrice,
       decimal totalWeight,
       decimal MinOrderQuantity,
       SupplyChannel Channel,
-   int QualityStandardId ,
-   string QualityGradeName ,
-   string DeliveryProvince ,
-   string DeliveryCity ,
-   string DeliveryAddress ,
+   int QualityStandardId,
+   string QualityGradeName,
+   string DeliveryProvince,
+   string DeliveryCity,
+   string DeliveryAddress,
    int deliveryTimeInDays,
    int PackageTypeId
 
-  ) : ICommand<long>; // returns new Offering Id
+  ) : IRequest<Result<long>>; // returns new Offering Id
 }

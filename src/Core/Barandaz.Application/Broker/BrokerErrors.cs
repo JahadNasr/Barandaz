@@ -19,7 +19,47 @@ namespace Barandaz.Application.Broker
                 }
             );
 
+        public static Error EmptyMessageError()
+            => Error.Create(
+                code : "Broker.EmptyMessageError", 
+                message : "پیام خالی میباشد" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Empty message"
+                }
+            );
+
+        public static Error OfferingNotFoundError()
+            => Error.Create(
+                code : "Broker.OfferingNotFoundError", 
+                message : "عرضه ای ب این شناسه یافت نشد" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Offering not found"
+                }
+            );
+
+        public static Error CreditNotFoundError()
+            => Error.Create(
+                code : "Broker.CreditNotFoundError", 
+                message : "اعتبار کارگزار پیدا نشد" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "credit not found"
+                }
+            );
+
         public static Error UserNotFoundError()
+            => Error.Create(
+                code : "Broker.ErrorInGetBrokers", 
+                message : "خطا در دریافت لیست کارگزاران" , 
+                new Dictionary<string, object>
+                {
+                    ["Error"] = "Error in get brokers"
+                }
+            );
+
+        public static Error ErrorInGetBrokers()
             => Error.Create(
                 code : "Broker.UserNotFoundError", 
                 message : "کاربری با این شناسه یافت نشد" , 

@@ -10,6 +10,7 @@ namespace Barandaz.Domian.Wallet
 {
     public class WalletTransaction : Entity<long>
     {
+        public WalletId WalletId { get; set; }
         public WalletTransactionType Type { get; private set; }
         public Money Amount { get; private set; }
         public decimal BalanceAfter { get; private set; }
@@ -19,12 +20,16 @@ namespace Barandaz.Domian.Wallet
         private WalletTransaction() { }
 
         public WalletTransaction(
+            long id , 
+            WalletId walletId ,
             WalletTransactionType type,
             Money amount,
             decimal balanceAfter,
             string description,
             long? relatedTransactionId = null)
         {
+            Id = id;
+            WalletId = walletId;
             Type = type;
             Amount = amount;
             BalanceAfter = balanceAfter;

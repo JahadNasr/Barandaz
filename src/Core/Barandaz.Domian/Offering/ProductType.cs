@@ -10,14 +10,14 @@ namespace Barandaz.Domian.Offering
 
     public sealed class ProductType : ValueObject
     {
-        public int ProductId { get; private set; }
+        public long ProductId { get; private set; }
         public string Name { get; private set; }
         public string? HSCode { get; private set; }
         public ProductType()
         {
             
         }
-        private ProductType(int productId, string name, string? hsCode)
+        private ProductType(long productId, string name, string? hsCode)
         {
             if (productId <= 0)
                 throw new ArgumentException("شناسه محصول نامعتبر است", nameof(productId));
@@ -30,7 +30,7 @@ namespace Barandaz.Domian.Offering
             HSCode = hsCode;
         }
 
-        public static ProductType Create(int productId, string name, string? hsCode = null)
+        public static ProductType Create(long productId, string name, string? hsCode = null)
         {
             return new ProductType(productId, name, hsCode);
         }

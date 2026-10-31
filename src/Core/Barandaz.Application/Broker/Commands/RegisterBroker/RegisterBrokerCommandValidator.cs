@@ -11,8 +11,6 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
     {
         public RegisterBrokerCommandValidator()
         {
-            RuleFor(x => x.UserId)
-                .GreaterThan(0).WithMessage("شناسه کاربری نا معتبر");
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("نام نمیتواند خالی باشد");
             RuleFor(x => x.LastName)

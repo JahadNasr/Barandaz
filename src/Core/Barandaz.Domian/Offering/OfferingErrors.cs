@@ -36,6 +36,15 @@ namespace Barandaz.Domian.Offering
                {
                    ["Status"] = status
                });
+
+        public static Error ModificationMessageEmpty(string status)
+           => Error.Create(
+               code: "Offering.ModificationMessageEmpty",
+               message: "متن اصلاح نمیتواند خالی باشد",
+               details: new Dictionary<string, object>
+               {
+                   ["Status"] = status
+               });
         public static Error NotDraft(string status)
          => Error.Create(
              code: "Offering.NotDraft",

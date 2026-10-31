@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Domian.Validity
 {
+    using global::Barandaz.Domian.Broker;
     using global::Barandaz.Domian.BrokerCredit;
     using global::Barandaz.Domian.BrokerCredit.Events;
     using global::Barandaz.Domian.Framework;
@@ -18,7 +19,7 @@ namespace Barandaz.Domian.Validity
     {
         public class Broker_Credit : Entity<BrokerCreditId>
         {
-            public long BrokerId { get; private set; }
+            public BrokerId BrokerId { get; private set; }
             public Money TotalCredit { get; private set; } = default!;
             public Money LockedCredit { get; private set; } = default!;
             public BrokerCreditStatus CreditStatus { get; private set; }
@@ -35,7 +36,7 @@ namespace Barandaz.Domian.Validity
 
             private Broker_Credit() { }
 
-            private Broker_Credit(BrokerCreditId id, long brokerId, Money totalCredit)
+            private Broker_Credit(BrokerCreditId id, BrokerId brokerId, Money totalCredit)
             {
                 Id = id;
                 BrokerId = brokerId;
@@ -43,20 +44,19 @@ namespace Barandaz.Domian.Validity
                 LockedCredit = Money.Create(0, totalCredit.Currency);
                 CreatedAt = DateTime.UtcNow;
                 UpdatedAt = DateTime.UtcNow;
+                CreditStatus = BrokerCreditStatus.Active;
             }
 
-            public static Result<Broker_Credit> Create(BrokerCreditId id, long brokerId, Money totalCredit)
+            public static Result<Broker_Credit> Create(BrokerCreditId id, BrokerId brokerId)
             {
                 if (id is null)
                     return Result.Failure<Broker_Credit>(BrokerCreditErrors.InvalidIdError());
 
-                if (brokerId <= 0)
+                if (brokerId.Value <= 0)
                     return Result.Failure<Broker_Credit>(BrokerCreditErrors.InvalidBrokerIdError());
 
-                if (totalCredit.Amount <= 0)
-                    return Result.Failure<Broker_Credit>(BrokerCreditErrors.InvalidCreditError());
 
-                var brokerCredit = new Broker_Credit(id, brokerId, totalCredit);
+                var brokerCredit = new Broker_Credit(id, brokerId, Money.Create(0));
                 return brokerCredit;
             }
 
@@ -67,13 +67,13 @@ namespace Barandaz.Domian.Validity
                     return activeCheck;
 
                 if (amount.Amount <= 0)
-                    return Result.Failure(BrokerCreditErrors.InvalidAmonutError(Id.Value , BrokerId));
+                    return Result.Failure(BrokerCreditErrors.InvalidAmonutError(Id.Value , BrokerId.Value));
 
                 if (_activeLocks.Any(l => l.SupplyId == supplyId))
-                    return Result.Failure(BrokerCreditErrors.DuplicateLockError(Id.Value , BrokerId , supplyId));
+                    return Result.Failure(BrokerCreditErrors.DuplicateLockError(Id.Value , BrokerId.Value , supplyId));
 
                 if (amount.Amount > AvailableCredit.Amount)
-                    return Result.Failure(BrokerCreditErrors.InsufficientCreditError(Id.Value , BrokerId));
+                    return Result.Failure(BrokerCreditErrors.InsufficientCreditError(Id.Value , BrokerId.Value));
 
                 _activeLocks.Add(new ActiveLock(supplyId, amount));
                 LockedCredit = Money.Create(LockedCredit.Amount + amount.Amount, TotalCredit.Currency);
@@ -90,7 +90,7 @@ namespace Barandaz.Domian.Validity
 
                 var lockItem = _activeLocks.FirstOrDefault(l => l.SupplyId == supplyId);
                 if (lockItem is null)
-                    return Result.Failure(BrokerCreditErrors.LockNotFoundError(Id.Value , BrokerId));
+                    return Result.Failure(BrokerCreditErrors.LockNotFoundError(Id.Value , BrokerId.Value));
 
                 _activeLocks.Remove(lockItem);
 
@@ -106,8 +106,8 @@ namespace Barandaz.Domian.Validity
                 if (activeCheck.IsFailure)
                     return activeCheck;
 
-                if (amount.Amount <= 0 || amount.Amount > amount.Amount)
-                    return Result.Failure(BrokerCreditErrors.InvalidAmonutError(Id.Value , BrokerId));
+                if (amount.Amount <= 0 || amount.Amount > TotalCredit.Amount)
+                    return Result.Failure(BrokerCreditErrors.InvalidAmonutError(Id.Value , BrokerId.Value));
 
                 TotalCredit = Money.Create(TotalCredit.Amount - amount.Amount, TotalCredit.Currency);
                 UpdatedAt = DateTime.UtcNow;
@@ -122,7 +122,7 @@ namespace Barandaz.Domian.Validity
                     return activeCheck;
 
                 if (amount.Amount <= 0)
-                    return Result.Failure(BrokerCreditErrors.InvalidAmonutError(Id.Value, BrokerId));
+                    return Result.Failure(BrokerCreditErrors.InvalidAmonutError(Id.Value, BrokerId.Value));
 
                 TotalCredit = Money.Create(TotalCredit.Amount + amount.Amount, TotalCredit.Currency);
                 UpdatedAt = DateTime.UtcNow;
@@ -133,7 +133,7 @@ namespace Barandaz.Domian.Validity
             public Result Deactivate()
             {
                 if (CreditStatus is not BrokerCreditStatus.Active)
-                    return Result.Failure(BrokerCreditErrors.InvalidStatusTransitionError(Id.Value , BrokerId));
+                    return Result.Failure(BrokerCreditErrors.InvalidStatusTransitionError(Id.Value , BrokerId.Value));
 
                 CreditStatus = BrokerCreditStatus.Inactive;
                 UpdatedAt = DateTime.UtcNow;
@@ -143,7 +143,7 @@ namespace Barandaz.Domian.Validity
             public Result Reactivate()
             {
                 if (CreditStatus != BrokerCreditStatus.Inactive)
-                    return Result.Failure(BrokerCreditErrors.InvalidStatusTransitionError(Id.Value , BrokerId));
+                    return Result.Failure(BrokerCreditErrors.InvalidStatusTransitionError(Id.Value , BrokerId.Value));
 
                 CreditStatus = BrokerCreditStatus.Active;
                 UpdatedAt = DateTime.UtcNow;
@@ -154,7 +154,7 @@ namespace Barandaz.Domian.Validity
             {
                 if (CreditStatus is BrokerCreditStatus.Active)
                     return Result.Success();
-                return Result.Failure(BrokerCreditErrors.BrokerCreditInactiveError(Id.Value , BrokerId));
+                return Result.Failure(BrokerCreditErrors.BrokerCreditInactiveError(Id.Value , BrokerId.Value));
             }
         }
 

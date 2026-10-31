@@ -1,4 +1,5 @@
-﻿using Barandaz.Domian.BrokerCredit;
+﻿using Barandaz.Domian.Broker;
+using Barandaz.Domian.BrokerCredit;
 using Barandaz.Domian.Customer;
 using Barandaz.Domian.Customer.Events;
 using Barandaz.Domian.Validity;
@@ -24,6 +25,12 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .HasConversion(
                     id => id.Value,
                     value => BrokerCreditId.From(value))
+                .ValueGeneratedNever();
+
+            builder.Property(x => x.BrokerId)
+                .HasConversion(
+                    id => id.Value,
+                    value => BrokerId.From(value))
                 .ValueGeneratedNever();
 
 
@@ -67,6 +74,11 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                         .HasMaxLength(3);
                 });
             });
+
+            builder.HasOne<Domian.Broker.Broker>()
+                .WithOne()
+                .HasForeignKey<Broker_Credit>(x => x.BrokerId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 

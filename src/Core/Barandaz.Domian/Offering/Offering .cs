@@ -59,6 +59,8 @@ namespace Barandaz.Domian.Offering
         public OfferingStatus Status { get; private set; }
         public bool IsDeleted { get; private set; }
 
+        public string? ModificationMessage { get; private set; }
+
         private Offering() { } // برای EF Core
 
         private Offering(
@@ -150,15 +152,46 @@ namespace Barandaz.Domian.Offering
             return Result.Success();
         }
 
-        public Result SelectSupplierBroker(BrokerId? brokerId)
+        public Result SelectSupplierBroker(BrokerId brokerId)
         {
-            if (Status != OfferingStatus.Draft)
+            if (Status != OfferingStatus.PendingToBrokerApproval)
                 return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
-            if (SupplierBrokerId is not null)
-                return Result.Failure(OfferingErrors.OfferingAlreadyHasBroker("Already has broker"));
-            BrokerApprovedAt = DateTime.UtcNow;
-            SupplierBrokerId = brokerId;
 
+            if (SupplierBrokerId is null)
+                return Result.Failure(OfferingErrors.NotFound(Id.Value));
+
+            if (SupplierBrokerId != brokerId)
+                return Result.Failure(OfferingErrors.NotFound(Id.Value));
+
+            BrokerApprovedAt = DateTime.UtcNow;
+            Status = OfferingStatus.ApprovedByBroker;
+
+            return Result.Success();
+        }
+        
+        public Result RequestSupplierBroker(BrokerId brokerId)
+        {
+            if (!(Status == OfferingStatus.Draft || Status == OfferingStatus.ModificationRquirement))
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+
+            SupplierBrokerId = brokerId;
+            Status = OfferingStatus.PendingToBrokerApproval ;
+
+            return Result.Success();
+        }
+        
+
+
+        public Result Modify(Money basePrice , Weight totalWeight , Weight minorder , int deliveryDays)
+        {
+            if (Status != OfferingStatus.ModificationRquirement)
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+            if(deliveryDays <= 0)
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+            DeliveryTimeInDays = deliveryDays;
+            BasePrice = basePrice;
+            TotalWeight = totalWeight;
+            MinimumOrderWeight = minorder;
             return Result.Success();
         }
 
@@ -257,6 +290,22 @@ namespace Barandaz.Domian.Offering
                 return Result.Failure(OfferingErrors.NotAllowSealdReservedOffer(Status.ToString()));
 
             Status = OfferingStatus.Canceled;
+            return Result.Success();
+        }
+
+        public Result SendToModifacation(string message)
+        {
+            if (Status == OfferingStatus.Sold)
+                return Result.Failure(OfferingErrors.NotAllowSealdOfferSaled(Status.ToString()));
+
+            if (ReservedWeight.Value > 0)
+                return Result.Failure(OfferingErrors.NotAllowSealdReservedOffer(Status.ToString()));
+
+            if(string.IsNullOrWhiteSpace(message))
+                return Result.Failure(OfferingErrors.ModificationMessageEmpty(Status.ToString()));
+
+            ModificationMessage = message;
+            Status = OfferingStatus.ModificationRquirement;
             return Result.Success();
         }
 

@@ -35,9 +35,9 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                 .HasMaxLength(20)
                 .IsRequired();
 
-            builder.HasOne<Offering>()
+            builder.HasMany<Offering>()
                 .WithOne()
-                .HasForeignKey<Offering>(x => x.ProductId)
+                .HasForeignKey(x => x.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.Property(x => x.CategoryId)

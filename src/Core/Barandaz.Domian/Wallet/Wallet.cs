@@ -12,7 +12,7 @@ namespace Barandaz.Domian.Wallet
 {
     public class Wallet : AggregateRoot<WalletId>
     {
-        public long CustomerId { get; private set; }
+        public CustomerId CustomerId { get; private set; }
         public Money Balance { get; private set; }
         public WalletStatus Status { get; private set; }
         public DateTime CreatedAt { get; private set; }
@@ -25,7 +25,7 @@ namespace Barandaz.Domian.Wallet
 
         private Wallet() { }
 
-        private Wallet(WalletId id , long customerId)
+        private Wallet(WalletId id , CustomerId customerId)
         {
             Id = id;
             CustomerId = customerId;
@@ -34,65 +34,67 @@ namespace Barandaz.Domian.Wallet
             CreatedAt = DateTime.UtcNow;
         }
 
-        public static Result<Wallet> Create(WalletId id ,long customerId)
+        public static Result<Wallet> Create(WalletId id ,CustomerId customerId)
         {
-            if (customerId <= 0)
-                return Result.Failure<Wallet>(WalletErrors.CustomerIdInvalidError(customerId));
+            if (customerId.Value <= 0 || customerId is null)
+                return Result.Failure<Wallet>(WalletErrors.CustomerIdInvalidError(customerId.Value));
             if(id is null)
-                return Result.Failure<Wallet>(WalletErrors.WalletIdNullError(customerId));
+                return Result.Failure<Wallet>(WalletErrors.WalletIdNullError(customerId.Value));
 
             var wallet = new Wallet(id , customerId);
-            wallet.AddDomainEvent(new WalletCreationRequestedEvent(wallet.Id.Value, customerId));
+            wallet.AddDomainEvent(new WalletCreationRequestedEvent(wallet.Id.Value, customerId.Value));
             return Result<Wallet>.Success(wallet);
         }
         
         public Result Activate(string bankWalletId)
         {
             if (Status is not WalletStatus.InProgress)
-                return Result.Failure(WalletErrors.NotAtInProgressStateError(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.NotAtInProgressStateError(Id.Value , CustomerId.Value));
 
             if (string.IsNullOrWhiteSpace(bankWalletId))
-                return Result.Failure(WalletErrors.BankWalletIdNullError(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.BankWalletIdNullError(Id.Value , CustomerId.Value));
 
             Status = WalletStatus.Active;
             BankWalletId = bankWalletId;
             ActivatedAt = DateTime.UtcNow;
-            AddDomainEvent(new WalletActivatedEvent(Id.Value, CustomerId, bankWalletId));
+            AddDomainEvent(new WalletActivatedEvent(Id.Value, CustomerId.Value, bankWalletId));
             return Result.Success();
         }
         
         public Result Deactivate(string errorMessage)
         {
             if (Status is not WalletStatus.InProgress)
-                return Result.Failure(WalletErrors.NotAtInProgressStateError(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.NotAtInProgressStateError(Id.Value , CustomerId.Value));
 
             if (string.IsNullOrWhiteSpace(errorMessage))
-                return Result.Failure(WalletErrors.ErrorMessageNullError(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.ErrorMessageNullError(Id.Value , CustomerId.Value));
 
             Status = WalletStatus.Inactive;
             ErrorMessage = errorMessage;
-            AddDomainEvent(new WalletDeactivatedEvent(Id.Value, CustomerId, errorMessage));
+            AddDomainEvent(new WalletDeactivatedEvent(Id.Value, CustomerId.Value, errorMessage));
             return Result.Success();
         }
 
         public Result Deposit(Money amount, string description)
         {
             if (Status != WalletStatus.Active)
-                return Result.Failure(WalletErrors.WalletIsInactiveError(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.WalletIsInactiveError(Id.Value , CustomerId.Value));
 
             if (amount.Amount <= 0)
-                return Result.Failure(WalletErrors.AmountIsLessThanZero(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.AmountIsLessThanZero(Id.Value , CustomerId.Value   ));
 
             Balance = Money.Create(Balance.Amount + amount.Amount, Balance.Currency);
 
             _transactions.Add(new WalletTransaction(
+                _transactions.First().Id , 
+                Id ,
                 WalletTransactionType.Deposit,
                 amount,
                 Balance.Amount,
                 description
             ));
 
-            AddDomainEvent(new WalletDepositedEvent(Id.Value, CustomerId, amount.Amount));
+            AddDomainEvent(new WalletDepositedEvent(Id.Value, CustomerId.Value, amount.Amount));
             return Result.Success();
         }
 
@@ -100,24 +102,26 @@ namespace Barandaz.Domian.Wallet
         public Result Withdraw(Money amount, string description)
         {
             if (Status != WalletStatus.Active)
-                return Result.Failure(WalletErrors.WalletIsInactiveError(Id.Value , CustomerId));
+                return Result.Failure(WalletErrors.WalletIsInactiveError(Id.Value , CustomerId.Value));
 
             if (amount.Amount <= 0)
-                return Result.Failure(WalletErrors.AmountIsLessThanZero(Id.Value, CustomerId));
+                return Result.Failure(WalletErrors.AmountIsLessThanZero(Id.Value, CustomerId.Value));
 
             if (amount.Amount > Balance.Amount)
-                return Result.Failure(WalletErrors.NegativeBalenceError(Id.Value  ,CustomerId));
+                return Result.Failure(WalletErrors.NegativeBalenceError(Id.Value  ,CustomerId.Value));
 
             Balance = Money.Create(Balance.Amount - amount.Amount, Balance.Currency);
 
             _transactions.Add(new WalletTransaction(
+                _transactions.First().Id,
+                Id,
                 WalletTransactionType.Withdraw,
                 amount,
                 Balance.Amount,
                 description
             ));
 
-            AddDomainEvent(new WalletWithdrawnEvent(Id.Value, CustomerId, amount.Amount));
+            AddDomainEvent(new WalletWithdrawnEvent(Id.Value, CustomerId.Value, amount.Amount));
             return Result.Success();
         }
     }

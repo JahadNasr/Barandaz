@@ -32,7 +32,7 @@ namespace Barandaz.Application.Offerings.Commands.SelectSupplierBeoker
         public async Task<Result> Handle(SelectSupplierBeokerCommand request, CancellationToken cancellationToken)
         {
             var brokerId = BrokerId.From(request.BrokerId);
-            var offeringId = BrokerId.From(request.BrokerId);
+            var offeringId = BrokerId.From(request.OfferingId);
             Domian.Broker.Broker? broekr = await _brokerRepository.GetByIdAsync(brokerId);
             if (broekr is null)
                 return Result.Failure(OfferingErrors.BrokerNotFoundError());

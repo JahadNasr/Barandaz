@@ -9,7 +9,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using CustomerErrors = Barandaz.Application.Customer.Commands.CustomerErrors;
+using CustomerErrors = Barandaz.Application.Customer.CustomerErrors;
+
 
 namespace Barandaz.Application.Admin.Commands.RejectCustomer
 {

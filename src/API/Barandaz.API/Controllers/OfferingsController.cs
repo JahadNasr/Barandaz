@@ -1,7 +1,10 @@
 ﻿using Barandaz.Application.Offerings.Commands.CreateOffering;
+using Barandaz.Application.Offerings.Commands.ModifyOffering;
 using Barandaz.Application.Offerings.Commands.SelectSupplierBeoker;
+using Barandaz.Application.Offerings.Commands.SendOfferingRequestToBroker;
 using Barandaz.Application.Offerings.Queries.GetOfferingById;
 using Barandaz.Domian.Broker;
+using Barandaz.Domian.Offering;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +26,7 @@ namespace Barandaz.API.Controllers
         public async Task<IActionResult> Create([FromBody] CreateOfferingCommand command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
-            return Ok(result);
+            return result.IsSuccess ?  Ok(result.Value) : BadRequest(result.Error);
         }
 
         [HttpPost("selectbroker")]
@@ -32,11 +35,24 @@ namespace Barandaz.API.Controllers
             var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);
         }
+        [HttpPost("request/broker")]
+        public async Task<IActionResult> RequestToBroker([FromBody] SendOfferingRequestToBrokerCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost("offering/modify")]
+        public async Task<IActionResult> ModifyOffering([FromBody] ModifyOfferingCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
 
         [HttpGet("{id:long}")]
         public async Task<IActionResult> GetById(long id, CancellationToken cancellationToken)
         {
-            var result = await _mediator.Send(new GetOfferingByIdQuery(BrokerId.From(id)), cancellationToken);
+            var result = await _mediator.Send(new GetOfferingByIdQuery(OfferingId.From(id)), cancellationToken);
             return Ok(result);
         }
     }

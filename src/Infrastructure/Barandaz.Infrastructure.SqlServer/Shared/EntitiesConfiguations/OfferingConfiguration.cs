@@ -55,7 +55,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
                     type => OfferingStatussConvertor.ToString(type),
                     value => OfferingStatussConvertor.FromString(value)
                 )
-                .HasMaxLength(20)
+                .HasMaxLength(30)
                 .IsRequired();
 
             builder.OwnsOne(x => x.QualityGrade, q =>
@@ -184,6 +184,10 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
             OfferingStatus.Aggregated => "Aggregated",
             OfferingStatus.Expired => "Expired",
             OfferingStatus.Canceled => "Canceled",
+            OfferingStatus.ModificationRquirement => "ModificationRquirement",
+            OfferingStatus.PendingToBrokerApproval => "PendingToBrokerApproval",
+            OfferingStatus.ApprovedByBroker => "ApprovedByBroker",
+            OfferingStatus.RejectedByBroker => "RejectedByBroker",
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
 
@@ -199,6 +203,10 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
             "Aggregated" => OfferingStatus.Aggregated,
             "Expired" => OfferingStatus.Expired,
             "Canceled" => OfferingStatus.Canceled,
+            "ModificationRquirement" => OfferingStatus.ModificationRquirement,
+            "PendingToBrokerApproval" => OfferingStatus.PendingToBrokerApproval,
+            "ApprovedByBroker" => OfferingStatus.ApprovedByBroker,
+            "RejectedByBroker" => OfferingStatus.RejectedByBroker,
             _ => throw new ArgumentOutOfRangeException(nameof(value))
         };
     }

@@ -3,6 +3,7 @@ using Barandaz.Application.Contract.Persistence.IRepositories;
 using Barandaz.Application.IRepositories;
 using Barandaz.Domian.IRepositories;
 using Barandaz.Infrastructure.SqlServer.Broker;
+using Barandaz.Infrastructure.SqlServer.BrokerCredit;
 using Barandaz.Infrastructure.SqlServer.Category;
 using Barandaz.Infrastructure.SqlServer.Customer;
 using Barandaz.Infrastructure.SqlServer.Offerings;
@@ -10,6 +11,7 @@ using Barandaz.Infrastructure.SqlServer.Product;
 using Barandaz.Infrastructure.SqlServer.Shared;
 using Barandaz.Infrastructure.SqlServer.Transactions;
 using Barandaz.Infrastructure.SqlServer.Users;
+using Barandaz.Infrastructure.SqlServer.Wallet;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +37,8 @@ namespace Barandaz.Infrastructure.SqlServer
             services.AddTransient<ITransactionRepository, TransactionRepository>();
             services.AddTransient<ICategoryRepository, CategoryRepository>();
             services.AddTransient<IProductRepository, ProductRepository>();
+            services.AddTransient<IWalletRepository, WalletRepository>();
+            services.AddTransient<IBrokerCreditRepositpory, BrokerCreditRepository>();
             services.AddTransient<IUnitOfWork, UnitOfWork>();
 
             return services;

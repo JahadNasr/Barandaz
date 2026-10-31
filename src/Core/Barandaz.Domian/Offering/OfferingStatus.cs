@@ -17,6 +17,10 @@ namespace Barandaz.Domian.Offering
         Sold = 6,               // قطعی فروخته شده و تسویه شده
         Aggregated = 7,         // تجمیع شده (این عرضه خرد شده و رفته زیرمجموعه یک عرضه بزرگتر)
         Expired = 8,            // زمان حراج تمام شده و فروش نرفته
-        Canceled = 9            // لغو شده (توسط ناظر یا کارگزار قبل از معامله)
+        Canceled = 9   ,         // لغو شده (توسط ناظر یا کارگزار قبل از معامله)
+        ModificationRquirement = 10   ,         // درخواست اصلاح توسط کارگزار
+        ApprovedByBroker = 11,
+        RejectedByBroker = 12 , 
+        PendingToBrokerApproval = 13
     }
 }
