@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 
 namespace Barandaz.Application.SmsService
 {
-    internal class SmsService : ISmsService
+    public interface IParsGreenSmsService
     {
-        public async Task<Result> SendOtpAsync(string phoneNumber, string code)
-        {
-            return Result.Success();
-        }
+        Task<Result<string?>> SendOtpAsync(
+            string mobile,
+            string otpCode,
+            CancellationToken cancellationToken = default);
     }
 }

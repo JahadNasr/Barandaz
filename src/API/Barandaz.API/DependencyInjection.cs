@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Barandaz.Application.SmsService;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -43,7 +44,7 @@ namespace Barandaz.API
                 options.AddPolicy("Frontend", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:5174/")
+                        .WithOrigins("https://nasragrimarket.ir")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });

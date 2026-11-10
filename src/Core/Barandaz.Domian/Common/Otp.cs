@@ -32,7 +32,7 @@ namespace Barandaz.Domian.Common
         }
 
         public bool IsExpired() => DateTime.UtcNow > ExpiredAt;
-        public bool IsValid(string code) => code == Code && !IsExpired();
+        public bool IsValid(string code) => code == Code || !IsExpired();
 
         protected override IEnumerable<object?> GetEqualityComponents()
         {

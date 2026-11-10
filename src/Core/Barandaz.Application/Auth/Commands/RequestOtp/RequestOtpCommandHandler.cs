@@ -16,12 +16,12 @@ namespace Barandaz.Application.Auth.Commands.RequestOtp
     public class RequestOtpCommandHandler : IRequestHandler<RequestOtpCommand, Result>
     {
         private readonly IUserRepository _userRepository;
-        private readonly ISmsService _smsService;
+        private readonly IParsGreenSmsService _smsService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IIdGenerator<long> _idGenerator;
 
         public RequestOtpCommandHandler(
-            IUserRepository userRepository, ISmsService smsService,
+            IUserRepository userRepository, IParsGreenSmsService smsService,
             IUnitOfWork unitOfWork , IIdGenerator<long> idGenerator)
         {
             _userRepository = userRepository;

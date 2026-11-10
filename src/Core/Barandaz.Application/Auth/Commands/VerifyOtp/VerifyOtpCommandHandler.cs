@@ -48,12 +48,9 @@ namespace Barandaz.Application.Auth.Commands.VerifyOtp
             if(user is null)
                 return Result<AuthResponseDto>.Failure<AuthResponseDto>(AuthErrors.UserNotfoundedError());
 
-            //Result otpVerifyRes = user.VerifyOtp(request.OtpCode);
-            //if(!otpVerifyRes.IsSuccess)
-            //    return Result<AuthResponseDto>.Failure<AuthResponseDto>(otpVerifyRes.Error);
-
-            if(request.OtpCode != "111111")
-                return Result<AuthResponseDto>.Failure<AuthResponseDto>(AuthErrors.UserNotfoundedError());
+            Result otpVerifyRes = user.VerifyOtp(request.OtpCode);
+            if (!otpVerifyRes.IsSuccess)
+                return Result<AuthResponseDto>.Failure<AuthResponseDto>(otpVerifyRes.Error);
 
             string accessToken = _jwtService.GenerateAccessToken(user);
             RefreshToken refreshToken = await _jwtService.GenerateRefreshToken(user.Id);

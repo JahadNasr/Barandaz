@@ -44,7 +44,7 @@ namespace Barandaz.Domian.User
         public void SetUserRole(UserRole role) => Role = role;
         public Result SetOtp(Otp otp)
         {
-            OtpCode = Otp.Generate();
+            OtpCode = otp;
             AddDomainEvent(new OtpSetupedEvent(Id.Value, OtpCode.Code));
             return Result.Success();
         }

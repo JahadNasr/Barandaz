@@ -8,7 +8,7 @@ using Barandaz.Infrastructure.SqlServer;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
-    .AddAplicationLayer()
+    .AddAplicationLayer(builder.Configuration)
     .AddSqlServerInfrastructure(builder.Configuration)
     .AddCachingInfrastructure(builder.Configuration)
     .RegisterSnowflakeIdGeneratorService(1)
