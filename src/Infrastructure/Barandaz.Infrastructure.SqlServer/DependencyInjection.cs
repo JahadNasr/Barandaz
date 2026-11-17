@@ -6,6 +6,7 @@ using Barandaz.Infrastructure.SqlServer.Broker;
 using Barandaz.Infrastructure.SqlServer.BrokerCredit;
 using Barandaz.Infrastructure.SqlServer.Category;
 using Barandaz.Infrastructure.SqlServer.Customer;
+using Barandaz.Infrastructure.SqlServer.OfferingAttachment;
 using Barandaz.Infrastructure.SqlServer.Offerings;
 using Barandaz.Infrastructure.SqlServer.Product;
 using Barandaz.Infrastructure.SqlServer.Shared;
@@ -40,6 +41,7 @@ namespace Barandaz.Infrastructure.SqlServer
             services.AddTransient<IWalletRepository, WalletRepository>();
             services.AddTransient<IBrokerCreditRepositpory, BrokerCreditRepository>();
             services.AddTransient<IUnitOfWork, UnitOfWork>();
+            services.AddTransient<IOfferingAttachmentRepository, OfferingAttachmentRepository>();
 
             return services;
         }

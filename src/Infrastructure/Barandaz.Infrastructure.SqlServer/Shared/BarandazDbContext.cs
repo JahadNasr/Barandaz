@@ -25,6 +25,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared
 
         public DbSet<Offering> Offerings => Set<Offering>();
         public DbSet<Broker_Credit> BrokerCredits => Set<Broker_Credit>();
+        public DbSet<Domian.Offering.OfferingAttachment> OfferingAttachments => Set<Domian.Offering.OfferingAttachment>();
 
         public DbSet<User> Users => Set<User>();
 

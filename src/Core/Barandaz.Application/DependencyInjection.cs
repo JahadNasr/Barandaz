@@ -4,6 +4,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using System.Reflection;
+using Barandaz.Application.FileService;
 
 namespace Barandaz.Application
 {
@@ -19,6 +20,7 @@ namespace Barandaz.Application
                 cfg.RegisterServicesFromAssembly(assembly));
 
             services.AddTransient<IJwtService, JwtService.JwtService>();
+            services.AddTransient<IFileService, FileService.LocalFileStorageService>();
 
             services.AddValidatorsFromAssembly(assembly);
 

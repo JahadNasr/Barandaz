@@ -1,4 +1,6 @@
-﻿using Barandaz.Application.Offerings.Commands.CreateOffering;
+﻿using Barandaz.Application.Customer.Commands.AttachFile;
+using Barandaz.Application.Customer.Queries.GetOfferingAttachments;
+using Barandaz.Application.Offerings.Commands.CreateOffering;
 using Barandaz.Application.Offerings.Commands.ModifyOffering;
 using Barandaz.Application.Offerings.Commands.SelectSupplierBeoker;
 using Barandaz.Application.Offerings.Commands.SendOfferingRequestToBroker;
@@ -53,6 +55,19 @@ namespace Barandaz.API.Controllers
         public async Task<IActionResult> GetById(long id, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetOfferingByIdQuery(OfferingId.From(id)), cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpPost("offering/attachment")]
+        public async Task<IActionResult> UploadAttachments([FromForm] UploadAttachmentsCommand command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+        [HttpGet("attachments/{offeringId:long}")]
+        public async Task<IActionResult> UploadAttachments([FromRoute] GetOfferingAttachmentsQuery command, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);
         }
     }

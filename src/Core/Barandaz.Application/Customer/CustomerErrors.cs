@@ -15,6 +15,15 @@ namespace Barandaz.Application.Customer
                 message : "شناسه کاربری نا معتبر" , 
                 new Dictionary<string, object>
                 {
+                    ["Error"] = "Error in saving file"
+                }
+            );
+        public static Error FileStorageError ()=>
+            Error.Create(
+                code : "Customer.FileStorageError", 
+                message : "مشکلی در ذخیره فایل رخ داد" , 
+                new Dictionary<string, object>
+                {
                     ["Error"] = "Invalid userId"
                 }
             );

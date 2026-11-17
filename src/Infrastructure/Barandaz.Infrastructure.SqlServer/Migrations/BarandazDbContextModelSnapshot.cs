@@ -330,6 +330,46 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.ToTable("Offerings", (string)null);
                 });
 
+            modelBuilder.Entity("Barandaz.Domian.Offering.OfferingAttachment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("OfferingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OfferingId");
+
+                    b.ToTable("offerings_attachnments", (string)null);
+                });
+
             modelBuilder.Entity("Barandaz.Domian.Product.Product", b =>
                 {
                     b.Property<long>("Id")
@@ -1062,6 +1102,15 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                         .IsRequired();
 
                     b.Navigation("TotalWeight")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Offering.OfferingAttachment", b =>
+                {
+                    b.HasOne("Barandaz.Domian.Offering.Offering", null)
+                        .WithMany()
+                        .HasForeignKey("OfferingId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
