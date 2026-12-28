@@ -15,16 +15,8 @@ namespace Barandaz.Infrastructure.Caching.DependencyInjection
             this IServiceCollection services,
             IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("Cache")
-                ?? throw new InvalidOperationException("Connection string 'Cache' was not found.");
 
-            services.AddStackExchangeRedisCache(options =>
-            {
-                options.Configuration = connectionString;
-                options.InstanceName = "Barandaz:";
-            });
-
-            services.AddSingleton<ICacheService, CacheService>();
+            
 
             return services;
         }

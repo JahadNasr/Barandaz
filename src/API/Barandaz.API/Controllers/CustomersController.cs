@@ -18,7 +18,7 @@ using OfferingDto = Barandaz.Application.DTO.Offering.OfferingDto;
 
 namespace Barandaz.API.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class CustomersController : ControllerBase
     {

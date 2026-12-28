@@ -55,7 +55,7 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
                     SupplierId = y.SupplierId.Value.ToString(),
                     ProductName = y.ProductType.Name,
                     TotalWeight = y.TotalWeight.Value.ToString() + " " + y.TotalWeight.Unit,
-                    UnitOfMeasure = y.TotalWeight.Unit , 
+                    UnitOfMeasure = y.TotalWeight.Unit,
                     BasePrice = y.BasePrice.Amount
                 })
                 .ToListAsync();
@@ -95,7 +95,9 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
                     Price = x.BasePrice.Amount,
                     createDate = x.CreatedAt,
                     status = x.Status,
-                    SupplierBrokerId = x.SupplierBrokerId.Value.ToString()
+                    SupplierBrokerId = x.SupplierBrokerId != null
+                    ? x.SupplierBrokerId.Value.ToString()
+                    : null
                 })
                 .ToListAsync();
         }
@@ -110,13 +112,13 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
                         x.Status == OfferingStatus.Available ||
                         x.Status == OfferingStatus.PartiallyReserved
                     )).Select(y => new CustomerOfferingDto
-               {
-                   ProductName = y.ProductType.Name,
-                   amount = y.TotalWeight.Value + " " + y.TotalWeight.Unit,
-                   createDate = y.CreatedAt,
-                   status = y.Status,
-                   Price = y.BasePrice.Amount
-               })
+                    {
+                        ProductName = y.ProductType.Name,
+                        amount = y.TotalWeight.Value + " " + y.TotalWeight.Unit,
+                        createDate = y.CreatedAt,
+                        status = y.Status,
+                        Price = y.BasePrice.Amount
+                    })
                .ToListAsync();
         }
 
@@ -128,11 +130,11 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
                .Select(y => new CustomerModificationRequirementOfferingsDto
                {
                    BrokerId = y.SupplierBrokerId.Value.ToString(),
-                   OfferingId = y.Id.Value.ToString() ,
+                   OfferingId = y.Id.Value.ToString(),
                    ProductName = y.ProductType.Name,
                    amount = y.TotalWeight.Value + " " + y.TotalWeight.Unit,
                    createDate = y.CreatedAt,
-                   status = y.Status , 
+                   status = y.Status,
                    Message = y.ModificationMessage ?? ""
                })
                .ToListAsync();
@@ -144,7 +146,7 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
             x.Status == OfferingStatus.FullyReserved ||
             x.Status == OfferingStatus.PartiallyReserved ||
             x.Status == OfferingStatus.ApprovedByBroker ||
-            x.Status == OfferingStatus.ReadyForBoard 
+            x.Status == OfferingStatus.ReadyForBoard
             ));
 
         public async Task<List<BrokerOfferingDto>> GetBrokerOfferings(BrokerId brokerId, CancellationToken ct)
@@ -155,10 +157,10 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
                 .Select(x => new BrokerOfferingDto
                 {
                     Id = x.Id.Value.ToString(),
-                    Product = x.ProductType.Name , 
-                    UnitPrice = x.BasePrice.Amount , 
-                    Quantity = x.TotalWeight.Value.ToString() + " " + x.TotalWeight.Unit , 
-                    Status = x.Status ,
+                    Product = x.ProductType.Name,
+                    UnitPrice = x.BasePrice.Amount,
+                    Quantity = x.TotalWeight.Value.ToString() + " " + x.TotalWeight.Unit,
+                    Status = x.Status,
                     CustomerID = x.SupplierId.Value.ToString()
                 }).ToListAsync();
         }
@@ -175,7 +177,7 @@ namespace Barandaz.Infrastructure.SqlServer.Offerings
                 Status = x.Status,
                 TotalWeight = x.TotalWeight.Value,
                 SupplierName = _context.Customers.Where(y => y.Id == x.SupplierId)
-                .Select(z => z.Name + z.LastName).SingleOrDefault(), 
+                .Select(z => z.Name + z.LastName).SingleOrDefault(),
                 Id = x.Id.Value.ToString(),
                 Unit = x.TotalWeight.Unit
             }).ToListAsync(ct);

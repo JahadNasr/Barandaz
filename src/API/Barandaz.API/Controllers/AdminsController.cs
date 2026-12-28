@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Barandaz.API.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class AdminsController : ControllerBase
     {

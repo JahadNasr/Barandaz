@@ -10,5 +10,6 @@ namespace Barandaz.Application.FileService
     public interface IFileService
     {
         Task<(string storedFileName, string filePath)> SaveAsync(IFormFile file , CancellationToken ct = default);
+        Task DeleteFileAsync(string filePath, CancellationToken ct = default);
     }
 }

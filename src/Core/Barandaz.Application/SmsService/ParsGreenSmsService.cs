@@ -19,9 +19,9 @@ namespace Barandaz.Application.SmsService
         }
 
         public async Task<Result<string?>> SendOtpAsync(
-            string mobile,
-            string otpCode,
-            CancellationToken cancellationToken = default)
+    string mobile,
+    string otpCode,
+    CancellationToken cancellationToken = default)
         {
             var requestBody = new
             {
@@ -49,7 +49,14 @@ namespace Barandaz.Application.SmsService
             var responseContent = await response.Content.ReadAsStringAsync(
                 cancellationToken);
 
-            response.EnsureSuccessStatusCode();
+            Console.WriteLine($"HTTP Status: {(int)response.StatusCode}");
+            Console.WriteLine($"ParsGreen Response: {responseContent}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new HttpRequestException(
+                    $"ParsGreen Error: {(int)response.StatusCode} - {responseContent}");
+            }
 
             return Result.Success(responseContent);
         }

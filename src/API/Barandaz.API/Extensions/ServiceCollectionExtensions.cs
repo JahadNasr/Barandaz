@@ -27,9 +27,17 @@ namespace Barandaz.API.Extensions
             });
           
             services.AddApplication();
-
-           services.AddSqlServerInfrastructure(configuration);
-            services.AddCachingInfrastructure(configuration);
+            services.AddCors(options =>
+            {
+                options.AddPolicy("Frontend", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:5173")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
+            services.AddSqlServerInfrastructure(configuration);
             services.RegisterSnowflakeIdGeneratorService(1);
             services.RegisterDateTimeProvider();
              return services;
