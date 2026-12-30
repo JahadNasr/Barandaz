@@ -34,6 +34,18 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CompanyName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("CompanyNationalId")
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
+                    b.Property<string>("CompanyRegisterNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -43,8 +55,8 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("LandlinePhone")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -237,6 +249,1893 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.ToTable("EscrowAccount", (string)null);
                 });
 
+            modelBuilder.Entity("Barandaz.Domian.Locations.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("ProvinceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProvinceId")
+                        .HasDatabaseName("IX_Cities_ProvinceId");
+
+                    b.ToTable("Cities", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1001,
+                            Name = "تبریز",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1002,
+                            Name = "مراغه",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1003,
+                            Name = "مرند",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1004,
+                            Name = "اهر",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1005,
+                            Name = "میانه",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1006,
+                            Name = "بناب",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1007,
+                            Name = "شبستر",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1008,
+                            Name = "اسکو",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1009,
+                            Name = "جلفا",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 1010,
+                            Name = "هشترود",
+                            ProvinceId = 1
+                        },
+                        new
+                        {
+                            Id = 2001,
+                            Name = "ارومیه",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2002,
+                            Name = "خوی",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2003,
+                            Name = "میاندوآب",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2004,
+                            Name = "مهاباد",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2005,
+                            Name = "بوکان",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2006,
+                            Name = "سلماس",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2007,
+                            Name = "نقده",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2008,
+                            Name = "پیرانشهر",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2009,
+                            Name = "تکاب",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2010,
+                            Name = "شاهین‌دژ",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 2011,
+                            Name = "اشنویه",
+                            ProvinceId = 2
+                        },
+                        new
+                        {
+                            Id = 3001,
+                            Name = "اردبیل",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3002,
+                            Name = "پارس‌آباد",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3003,
+                            Name = "مشکین‌شهر",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3004,
+                            Name = "گرمی",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3005,
+                            Name = "نیر",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3006,
+                            Name = "نامین",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3007,
+                            Name = "خلخال",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 3008,
+                            Name = "بیله‌سوار",
+                            ProvinceId = 3
+                        },
+                        new
+                        {
+                            Id = 4001,
+                            Name = "اصفهان",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4002,
+                            Name = "کاشان",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4003,
+                            Name = "خمینی‌شهر",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4004,
+                            Name = "نجف‌آباد",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4005,
+                            Name = "شاهین‌شهر",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4006,
+                            Name = "فولادشهر",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4007,
+                            Name = "زرین‌شهر",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4008,
+                            Name = "مبارکه",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4009,
+                            Name = "فلاورجان",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4010,
+                            Name = "نائین",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 4011,
+                            Name = "گلپایگان",
+                            ProvinceId = 4
+                        },
+                        new
+                        {
+                            Id = 5001,
+                            Name = "کرج",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 5002,
+                            Name = "هشتگرد",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 5003,
+                            Name = "نظرآباد",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 5004,
+                            Name = "فردیس",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 5005,
+                            Name = "محمودآباد",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 5006,
+                            Name = "کوهسار",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 5007,
+                            Name = "طالقان",
+                            ProvinceId = 5
+                        },
+                        new
+                        {
+                            Id = 6001,
+                            Name = "ایلام",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 6002,
+                            Name = "دهلران",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 6003,
+                            Name = "آبدانان",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 6004,
+                            Name = "ایوان",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 6005,
+                            Name = "دره‌شهر",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 6006,
+                            Name = "مهران",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 6007,
+                            Name = "بدره",
+                            ProvinceId = 6
+                        },
+                        new
+                        {
+                            Id = 7001,
+                            Name = "بوشهر",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7002,
+                            Name = "برازجان",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7003,
+                            Name = "بندر گناوه",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7004,
+                            Name = "بندر دیلم",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7005,
+                            Name = "بندر کنگان",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7006,
+                            Name = "بندر عسلویه",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7007,
+                            Name = "جم",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 7008,
+                            Name = "کاکی",
+                            ProvinceId = 7
+                        },
+                        new
+                        {
+                            Id = 8001,
+                            Name = "تهران",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8002,
+                            Name = "اسلامشهر",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8003,
+                            Name = "ری",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8004,
+                            Name = "قدس",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8005,
+                            Name = "ملارد",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8006,
+                            Name = "شهریار",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8007,
+                            Name = "ورامین",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8008,
+                            Name = "پاکدشت",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8009,
+                            Name = "پیشوا",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8010,
+                            Name = "قم‌دشت",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8011,
+                            Name = "دماوند",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8012,
+                            Name = "فیروزکوه",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8013,
+                            Name = "پردیس",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 8014,
+                            Name = "بومهن",
+                            ProvinceId = 8
+                        },
+                        new
+                        {
+                            Id = 9001,
+                            Name = "شهرکرد",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 9002,
+                            Name = "بروجن",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 9003,
+                            Name = "فارسان",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 9004,
+                            Name = "لردگان",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 9005,
+                            Name = "فرخ‌شهر",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 9006,
+                            Name = "سامان",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 9007,
+                            Name = "کیان",
+                            ProvinceId = 9
+                        },
+                        new
+                        {
+                            Id = 10001,
+                            Name = "بیرجند",
+                            ProvinceId = 10
+                        },
+                        new
+                        {
+                            Id = 10002,
+                            Name = "قائن",
+                            ProvinceId = 10
+                        },
+                        new
+                        {
+                            Id = 10003,
+                            Name = "فردوس",
+                            ProvinceId = 10
+                        },
+                        new
+                        {
+                            Id = 10004,
+                            Name = "نهبندان",
+                            ProvinceId = 10
+                        },
+                        new
+                        {
+                            Id = 10005,
+                            Name = "سرایان",
+                            ProvinceId = 10
+                        },
+                        new
+                        {
+                            Id = 10006,
+                            Name = "بشرویه",
+                            ProvinceId = 10
+                        },
+                        new
+                        {
+                            Id = 11001,
+                            Name = "مشهد",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11002,
+                            Name = "نیشابور",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11003,
+                            Name = "سبزوار",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11004,
+                            Name = "تربت حیدریه",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11005,
+                            Name = "قوچان",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11006,
+                            Name = "کاشمر",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11007,
+                            Name = "تربت جام",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11008,
+                            Name = "گناباد",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11009,
+                            Name = "خواف",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11010,
+                            Name = "سرخس",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11011,
+                            Name = "چناران",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 11012,
+                            Name = "تایباد",
+                            ProvinceId = 11
+                        },
+                        new
+                        {
+                            Id = 12001,
+                            Name = "بجنورد",
+                            ProvinceId = 12
+                        },
+                        new
+                        {
+                            Id = 12002,
+                            Name = "شیروان",
+                            ProvinceId = 12
+                        },
+                        new
+                        {
+                            Id = 12003,
+                            Name = "فاروج",
+                            ProvinceId = 12
+                        },
+                        new
+                        {
+                            Id = 12004,
+                            Name = "اسفراین",
+                            ProvinceId = 12
+                        },
+                        new
+                        {
+                            Id = 12005,
+                            Name = "گرمه",
+                            ProvinceId = 12
+                        },
+                        new
+                        {
+                            Id = 12006,
+                            Name = "آشخانه",
+                            ProvinceId = 12
+                        },
+                        new
+                        {
+                            Id = 13001,
+                            Name = "اهواز",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13002,
+                            Name = "آبادان",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13003,
+                            Name = "خرمشهر",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13004,
+                            Name = "دزفول",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13005,
+                            Name = "اندیمشک",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13006,
+                            Name = "بهبهان",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13007,
+                            Name = "بندر ماهشهر",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13008,
+                            Name = "شوشتر",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13009,
+                            Name = "شوش",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13010,
+                            Name = "امیدیه",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13011,
+                            Name = "ایذه",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13012,
+                            Name = "هویزه",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 13013,
+                            Name = "حمیدیه",
+                            ProvinceId = 13
+                        },
+                        new
+                        {
+                            Id = 14001,
+                            Name = "زنجان",
+                            ProvinceId = 14
+                        },
+                        new
+                        {
+                            Id = 14002,
+                            Name = "ابهر",
+                            ProvinceId = 14
+                        },
+                        new
+                        {
+                            Id = 14003,
+                            Name = "خرمدره",
+                            ProvinceId = 14
+                        },
+                        new
+                        {
+                            Id = 14004,
+                            Name = "قیدار",
+                            ProvinceId = 14
+                        },
+                        new
+                        {
+                            Id = 14005,
+                            Name = "سلطانیه",
+                            ProvinceId = 14
+                        },
+                        new
+                        {
+                            Id = 14006,
+                            Name = "هیدج",
+                            ProvinceId = 14
+                        },
+                        new
+                        {
+                            Id = 15001,
+                            Name = "سمنان",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 15002,
+                            Name = "شاهرود",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 15003,
+                            Name = "دامغان",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 15004,
+                            Name = "گرمسار",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 15005,
+                            Name = "میامی",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 15006,
+                            Name = "سرخه",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 15007,
+                            Name = "مهدی‌شهر",
+                            ProvinceId = 15
+                        },
+                        new
+                        {
+                            Id = 16001,
+                            Name = "زاهدان",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16002,
+                            Name = "زابل",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16003,
+                            Name = "ایرانشهر",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16004,
+                            Name = "چابهار",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16005,
+                            Name = "خاش",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16006,
+                            Name = "سراوان",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16007,
+                            Name = "نیک‌شهر",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16008,
+                            Name = "کنارک",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 16009,
+                            Name = "گلشن",
+                            ProvinceId = 16
+                        },
+                        new
+                        {
+                            Id = 17001,
+                            Name = "شیراز",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17002,
+                            Name = "مرودشت",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17003,
+                            Name = "کازرون",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17004,
+                            Name = "جهرم",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17005,
+                            Name = "لار",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17006,
+                            Name = "فسا",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17007,
+                            Name = "داراب",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17008,
+                            Name = "آباده",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17009,
+                            Name = "اقلید",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17010,
+                            Name = "استهبان",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17011,
+                            Name = "نورآباد",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 17012,
+                            Name = "صفاشهر",
+                            ProvinceId = 17
+                        },
+                        new
+                        {
+                            Id = 18001,
+                            Name = "قزوین",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 18002,
+                            Name = "تاکستان",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 18003,
+                            Name = "البرز",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 18004,
+                            Name = "بویین‌زهرا",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 18005,
+                            Name = "آبیگرم",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 18006,
+                            Name = "محمدیه",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 18007,
+                            Name = "اقبالیه",
+                            ProvinceId = 18
+                        },
+                        new
+                        {
+                            Id = 19001,
+                            Name = "قم",
+                            ProvinceId = 19
+                        },
+                        new
+                        {
+                            Id = 20001,
+                            Name = "سنندج",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20002,
+                            Name = "سقز",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20003,
+                            Name = "مریوان",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20004,
+                            Name = "بانه",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20005,
+                            Name = "قروه",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20006,
+                            Name = "کامیاران",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20007,
+                            Name = "بیجار",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 20008,
+                            Name = "دیواندره",
+                            ProvinceId = 20
+                        },
+                        new
+                        {
+                            Id = 21001,
+                            Name = "کرمان",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21002,
+                            Name = "رفسنجان",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21003,
+                            Name = "سیرجان",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21004,
+                            Name = "جیرفت",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21005,
+                            Name = "بم",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21006,
+                            Name = "بافت",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21007,
+                            Name = "بردسیر",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21008,
+                            Name = "عنبرآباد",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21009,
+                            Name = "کهنوج",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 21010,
+                            Name = "راور",
+                            ProvinceId = 21
+                        },
+                        new
+                        {
+                            Id = 22001,
+                            Name = "کرمانشاه",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22002,
+                            Name = "اسلام‌آباد غرب",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22003,
+                            Name = "سرپل ذهاب",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22004,
+                            Name = "هرسین",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22005,
+                            Name = "کنگاور",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22006,
+                            Name = "سنقر",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22007,
+                            Name = "جوانرود",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22008,
+                            Name = "قصر شیرین",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22009,
+                            Name = "صحنه",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 22010,
+                            Name = "بیستون",
+                            ProvinceId = 22
+                        },
+                        new
+                        {
+                            Id = 23001,
+                            Name = "یاسوج",
+                            ProvinceId = 23
+                        },
+                        new
+                        {
+                            Id = 23002,
+                            Name = "دهدشت",
+                            ProvinceId = 23
+                        },
+                        new
+                        {
+                            Id = 23003,
+                            Name = "گچساران",
+                            ProvinceId = 23
+                        },
+                        new
+                        {
+                            Id = 23004,
+                            Name = "دوگنبدان",
+                            ProvinceId = 23
+                        },
+                        new
+                        {
+                            Id = 23005,
+                            Name = "سی‌سخت",
+                            ProvinceId = 23
+                        },
+                        new
+                        {
+                            Id = 23006,
+                            Name = "لیکک",
+                            ProvinceId = 23
+                        },
+                        new
+                        {
+                            Id = 24001,
+                            Name = "گرگان",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24002,
+                            Name = "گنبد کاووس",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24003,
+                            Name = "علی‌آباد کتول",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24004,
+                            Name = "آق‌قلا",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24005,
+                            Name = "کلاله",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24006,
+                            Name = "بندر ترکمن",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24007,
+                            Name = "کردکوی",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24008,
+                            Name = "مینودشت",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24009,
+                            Name = "آزادشهر",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24010,
+                            Name = "رامیان",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 24011,
+                            Name = "بندر گز",
+                            ProvinceId = 24
+                        },
+                        new
+                        {
+                            Id = 25001,
+                            Name = "رشت",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25002,
+                            Name = "بندر انزلی",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25003,
+                            Name = "لاهیجان",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25004,
+                            Name = "لنگرود",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25005,
+                            Name = "رودسر",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25006,
+                            Name = "آستارا",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25007,
+                            Name = "تالش",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25008,
+                            Name = "فومن",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25009,
+                            Name = "صومعه‌سرا",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25010,
+                            Name = "کلاچای",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25011,
+                            Name = "سیاهکل",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25012,
+                            Name = "رودبار",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25013,
+                            Name = "منجیل",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 25014,
+                            Name = "آستانه اشرفیه",
+                            ProvinceId = 25
+                        },
+                        new
+                        {
+                            Id = 26001,
+                            Name = "خرم‌آباد",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26002,
+                            Name = "بروجرد",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26003,
+                            Name = "دورود",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26004,
+                            Name = "الیگودرز",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26005,
+                            Name = "کوهدشت",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26006,
+                            Name = "ازنا",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26007,
+                            Name = "نورآباد",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26008,
+                            Name = "پل‌دختر",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26009,
+                            Name = "چگنی",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 26010,
+                            Name = "الاشتر",
+                            ProvinceId = 26
+                        },
+                        new
+                        {
+                            Id = 27001,
+                            Name = "ساری",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27002,
+                            Name = "آمل",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27003,
+                            Name = "بابل",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27004,
+                            Name = "قائم‌شهر",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27005,
+                            Name = "نوشهر",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27006,
+                            Name = "چالوس",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27007,
+                            Name = "تنکابن",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27008,
+                            Name = "نور",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27009,
+                            Name = "محمودآباد",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27010,
+                            Name = "نکا",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27011,
+                            Name = "بابلسر",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27012,
+                            Name = "جویبار",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27013,
+                            Name = "فریدون‌کنار",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 27014,
+                            Name = "سوادکوه",
+                            ProvinceId = 27
+                        },
+                        new
+                        {
+                            Id = 28001,
+                            Name = "اراک",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28002,
+                            Name = "ساوه",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28003,
+                            Name = "خمین",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28004,
+                            Name = "محلات",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28005,
+                            Name = "دلیجان",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28006,
+                            Name = "شازند",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28007,
+                            Name = "کمیجان",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28008,
+                            Name = "تفرش",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 28009,
+                            Name = "آشتیان",
+                            ProvinceId = 28
+                        },
+                        new
+                        {
+                            Id = 29001,
+                            Name = "بندرعباس",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29002,
+                            Name = "میناب",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29003,
+                            Name = "قشم",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29004,
+                            Name = "بندر لنگه",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29005,
+                            Name = "جاسک",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29006,
+                            Name = "حاجی‌آباد",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29007,
+                            Name = "رودان",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29008,
+                            Name = "کیش",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 29009,
+                            Name = "پارسیان",
+                            ProvinceId = 29
+                        },
+                        new
+                        {
+                            Id = 30001,
+                            Name = "همدان",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30002,
+                            Name = "ملایر",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30003,
+                            Name = "نهاوند",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30004,
+                            Name = "تویسرکان",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30005,
+                            Name = "کبودرآهنگ",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30006,
+                            Name = "اسدآباد",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30007,
+                            Name = "بهار",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30008,
+                            Name = "فامنین",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 30009,
+                            Name = "لالجین",
+                            ProvinceId = 30
+                        },
+                        new
+                        {
+                            Id = 31001,
+                            Name = "یزد",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31002,
+                            Name = "میبد",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31003,
+                            Name = "اردکان",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31004,
+                            Name = "مهریز",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31005,
+                            Name = "بفروییه",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31006,
+                            Name = "طبس",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31007,
+                            Name = "ابرکوه",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31008,
+                            Name = "تفت",
+                            ProvinceId = 31
+                        },
+                        new
+                        {
+                            Id = 31009,
+                            Name = "هرات",
+                            ProvinceId = 31
+                        });
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Locations.Province", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Provinces", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "آذربایجان شرقی"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "آذربایجان غربی"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "اردبیل"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "اصفهان"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "البرز"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "ایلام"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "بوشهر"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "تهران"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "چهارمحال و بختیاری"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "خراسان جنوبی"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Name = "خراسان رضوی"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Name = "خراسان شمالی"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Name = "خوزستان"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Name = "زنجان"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Name = "سمنان"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Name = "سیستان و بلوچستان"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Name = "فارس"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Name = "قزوین"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Name = "قم"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Name = "کردستان"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Name = "کرمان"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Name = "کرمانشاه"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Name = "کهگیلویه و بویراحمد"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Name = "گلستان"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Name = "گیلان"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Name = "لرستان"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Name = "مازندران"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Name = "مرکزی"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            Name = "هرمزگان"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            Name = "همدان"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Name = "یزد"
+                        });
+                });
+
             modelBuilder.Entity("Barandaz.Domian.Offering.Offering", b =>
                 {
                     b.Property<long>("Id")
@@ -411,6 +2310,71 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Products", (string)null);
+                });
+
+            modelBuilder.Entity("Barandaz.Domian.Transactions.Transaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("BrokerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BuyerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreditLineId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("EscrowReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("LockedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("OfferingId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long>("SellerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SettlementWindowDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ShippedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BrokerId")
+                        .HasDatabaseName("IX_Transactions_BrokerId");
+
+                    b.HasIndex("BuyerId")
+                        .HasDatabaseName("IX_Transactions_BuyerId");
+
+                    b.HasIndex("OfferingId")
+                        .HasDatabaseName("IX_Transactions_OfferingId");
+
+                    b.ToTable("Transactions", (string)null);
                 });
 
             modelBuilder.Entity("Barandaz.Domian.User.User", b =>
@@ -866,6 +2830,15 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Barandaz.Domian.Locations.City", b =>
+                {
+                    b.HasOne("Barandaz.Domian.Locations.Province", null)
+                        .WithMany()
+                        .HasForeignKey("ProvinceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Barandaz.Domian.Offering.Offering", b =>
                 {
                     b.HasOne("Barandaz.Domian.Product.Product", null)
@@ -1125,6 +3098,117 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Barandaz.Domian.Transactions.Transaction", b =>
+                {
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "NetToSeller", b1 =>
+                        {
+                            b1.Property<long>("TransactionId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("NetToSeller_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("NetToSeller_Currency");
+
+                            b1.HasKey("TransactionId");
+
+                            b1.ToTable("Transactions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "PlatformFee", b1 =>
+                        {
+                            b1.Property<long>("TransactionId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("PlatformFee_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("PlatformFee_Currency");
+
+                            b1.HasKey("TransactionId");
+
+                            b1.ToTable("Transactions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "TotalAmount", b1 =>
+                        {
+                            b1.Property<long>("TransactionId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("TotalAmount_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("TotalAmount_Currency");
+
+                            b1.HasKey("TransactionId");
+
+                            b1.ToTable("Transactions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+                        });
+
+                    b.OwnsOne("Barandaz.Domian.Common.Money", "UnitPrice", b1 =>
+                        {
+                            b1.Property<long>("TransactionId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("UnitPrice_Amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("nvarchar(3)")
+                                .HasColumnName("UnitPrice_Currency");
+
+                            b1.HasKey("TransactionId");
+
+                            b1.ToTable("Transactions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+                        });
+
+                    b.Navigation("NetToSeller")
+                        .IsRequired();
+
+                    b.Navigation("PlatformFee")
+                        .IsRequired();
+
+                    b.Navigation("TotalAmount")
+                        .IsRequired();
+
+                    b.Navigation("UnitPrice")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Barandaz.Domian.User.User", b =>
                 {
                     b.OwnsOne("Barandaz.Domian.Common.Otp", "OtpCode", b1 =>
@@ -1136,6 +3220,10 @@ namespace Barandaz.Infrastructure.SqlServer.Migrations
                                 .IsRequired()
                                 .HasColumnType("nvarchar(max)")
                                 .HasColumnName("OtpCode");
+
+                            b1.Property<DateTime>("ExpiredAt")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("OtpExpiredAt");
 
                             b1.HasKey("UserId");
 

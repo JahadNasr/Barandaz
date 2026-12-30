@@ -85,6 +85,16 @@ namespace Barandaz.API.Controllers
             return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
         }
 
+        /// <summary>خریدهای من — درخواست‌های خرید ثبت‌شده مشتری</summary>
+        [HttpGet("purchases")]
+        public async Task<IActionResult> GetCustomerPurchases(
+            [FromQuery] Barandaz.Application.Transactions.Purchase.GetCustomerPurchases.GetCustomerPurchasesQuery query,
+            CancellationToken ct)
+        {
+            var res = await _mediator.Send(query, ct);
+            return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
+        }
+
         [HttpGet("profile")]
         public async Task<IActionResult> GetCustomerProfile([FromQuery] GetCustomerProfileQuery query)
         {

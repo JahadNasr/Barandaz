@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using Barandaz.Domian.Broker;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,8 +20,10 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
                 .NotEmpty().WithMessage("نام پدر نمیتواند خالی باشد");
             RuleFor(x => x.PhoneNumber)
                 .NotEmpty().WithMessage("شماره تلفن نمیتواند خالی باشد");
+            // تلفن ثابت اختیاری است — فقط در صورت ارسال، فرمت آن بررسی می‌شود
             RuleFor(x => x.LandlinePhone)
-                .NotEmpty().WithMessage("شماره تلفن ثابت نمیتواند خالی باشد");
+                .Matches(@"^0\d{9,10}$").WithMessage("فرمت تلفن ثابت معتبر نیست (مثال: 02112345678).")
+                .When(x => !string.IsNullOrWhiteSpace(x.LandlinePhone));
             RuleFor(x => x.NationalCode)
                 .NotEmpty().WithMessage("کد ملی نمیتواند خالی باشد");
             RuleFor(x => x.BrokerAddress)
@@ -29,6 +32,19 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
                 .NotEmpty().WithMessage("استان نمیتواند خالی باشد");
             RuleFor(x => x.BrokerCity)
                 .NotEmpty().WithMessage("شهر نمیتواند خالی باشد");
+
+            // اگر شخص حقوقی است، اطلاعات شرکت الزامی است
+            RuleFor(x => x.CompanyName)
+                .NotEmpty().WithMessage("برای شخص حقوقی، نام شرکت الزامی است.")
+                .When(x => x.status == BrokerNatualStatus.Legal);
+
+            RuleFor(x => x.CompanyRegisterNumber)
+                .NotEmpty().WithMessage("برای شخص حقوقی، شماره ثبت شرکت الزامی است.")
+                .When(x => x.status == BrokerNatualStatus.Legal);
+
+            RuleFor(x => x.CompanyNationalId)
+                .NotEmpty().WithMessage("برای شخص حقوقی، شناسه ملی شرکت الزامی است.")
+                .When(x => x.status == BrokerNatualStatus.Legal);
         }
     }
 }

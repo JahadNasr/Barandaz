@@ -13,6 +13,7 @@ namespace Barandaz.Domian.Transactions
         Shipped = 3,        // کالا ارسال شد
         Settled = 4,        // تسویه نهایی انجام شد
         Released = 5,        // آزاد شده برای معامله بعدی
-        Cancelled = 6         // لغو شده
+        Cancelled = 6,        // لغو شده
+        PendingBrokerApproval = 7 // درخواست خرید ثبت شده، در انتظار تأیید کارگزار خریدار
     }
 }

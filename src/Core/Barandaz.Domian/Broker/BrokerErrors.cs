@@ -143,6 +143,10 @@ namespace Barandaz.Domian.Broker
                     ["BrokerId"] =  brokerId
                 });
 
-        
+
+        public static Error LegalBrokerInfoRequiredError()
+            => Error.Create(
+                code: "Broker.LegalInfoRequired",
+                message: "برای کارگزار حقوقی، نام شرکت، شماره ثبت و شناسه ملی الزامی است.");
     }
 }

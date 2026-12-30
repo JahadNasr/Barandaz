@@ -45,6 +45,20 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
             builder.Property(x => x.BornDate)
                 .IsRequired();
 
+            // تلفن ثابت — اختیاری
+            builder.Property(x => x.LandlinePhone)
+                .HasMaxLength(20);
+
+            // فیلدهای شخص حقوقی — فقط وقتی BrokerNatualStatus == Legal پر هستند
+            builder.Property(x => x.CompanyName)
+                .HasMaxLength(150);
+
+            builder.Property(x => x.CompanyRegisterNumber)
+                .HasMaxLength(20);
+
+            builder.Property(x => x.CompanyNationalId)
+                .HasMaxLength(14);
+
             builder.OwnsOne(x => x.Address, addr =>
             {
                 addr.Property(a => a.Province).HasColumnName("Address_Province").HasMaxLength(100);

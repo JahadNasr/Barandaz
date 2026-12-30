@@ -44,6 +44,15 @@ namespace Barandaz.Infrastructure.SqlServer.Shared
         public DbSet<Domian.Wallet.Wallet> Wallets
             => Set<Domian.Wallet.Wallet>();
 
+        public DbSet<Domian.Transactions.Transaction> Transactions
+            => Set<Domian.Transactions.Transaction>();
+
+        public DbSet<Domian.Locations.Province> Provinces
+            => Set<Domian.Locations.Province>();
+
+        public DbSet<Domian.Locations.City> Cities
+            => Set<Domian.Locations.City>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(

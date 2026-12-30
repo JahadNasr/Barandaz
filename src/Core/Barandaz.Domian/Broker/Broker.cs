@@ -14,7 +14,12 @@ namespace Barandaz.Domian.Broker
         public string LastName { get; private set; }
         public string FatherName { get; private set; }
         public NationalCode NationalCode { get; private set; }
-        public string LandlinePhone { get; private set; } // تلفن ثابت
+        public string? LandlinePhone { get; private set; } // تلفن ثابت — اختیاری
+
+        // ─── فیلدهای شخص حقوقی (فقط وقتی BrokerNatualStatus == Legal) ───
+        public string? CompanyName { get; private set; }          // نام شرکت
+        public string? CompanyRegisterNumber { get; private set; } // شماره ثبت
+        public string? CompanyNationalId { get; private set; }    // شناسه ملی
         public Address Address { get; private set; }
         public BrokerNatualStatus BrokerNatualStatus { get; private set; }
         public DateTime CreatedAt { get; private set; }
@@ -35,7 +40,10 @@ namespace Barandaz.Domian.Broker
             string landlinePhone , 
             Address address , 
             BrokerNatualStatus brokerNatualStatus,  
-            DateTime bornDate
+            DateTime bornDate,
+            string? companyName = null,
+            string? companyRegisterNumber = null,
+            string? companyNationalId = null
         )
         {
             Id = id;
@@ -48,6 +56,9 @@ namespace Barandaz.Domian.Broker
             Address = address;
             BrokerNatualStatus = brokerNatualStatus;
             BornDate = bornDate;
+            CompanyName = companyName;
+            CompanyRegisterNumber = companyRegisterNumber;
+            CompanyNationalId = companyNationalId;
             CreatedAt = DateTime.UtcNow;
         }
 
@@ -60,10 +71,13 @@ namespace Barandaz.Domian.Broker
             string fatherName,
             NationalCode nationalCode,
             Phone phoneNumber,
-            string landlinePhone,
+            string? landlinePhone,
             Address address,
             BrokerNatualStatus brokerNatualStatus,
-            DateTime bornDate
+            DateTime bornDate,
+            string? companyName = null,
+            string? companyRegisterNumber = null,
+            string? companyNationalId = null
         )
         {
             if (id is null)
@@ -78,7 +92,7 @@ namespace Barandaz.Domian.Broker
             if(nationalCode is null)
                 return Result.Failure<Broker>(BrokerErrors.BrokerNationalCodeNullError());
 
-            if(phoneNumber is null || string.IsNullOrWhiteSpace(landlinePhone))
+            if(phoneNumber is null)
                 return Result.Failure<Broker>(BrokerErrors.BrokerPhoneNumberNullError());
 
             if(address is null)
@@ -89,7 +103,19 @@ namespace Barandaz.Domian.Broker
 
 
             Broker broker = new Broker(id, userId, name, lastName , fatherName ,
-                nationalCode, phoneNumber , landlinePhone , address , brokerNatualStatus , bornDate);
+                nationalCode, phoneNumber , landlinePhone , address , brokerNatualStatus , bornDate,
+                companyName, companyRegisterNumber, companyNationalId);
+
+            // اگر شخص حقوقی است، اطلاعات شرکت الزامی است
+            if (brokerNatualStatus == BrokerNatualStatus.Legal)
+            {
+                if (string.IsNullOrWhiteSpace(companyName) ||
+                    string.IsNullOrWhiteSpace(companyRegisterNumber) ||
+                    string.IsNullOrWhiteSpace(companyNationalId))
+                {
+                    return Result.Failure<Broker>(BrokerErrors.LegalBrokerInfoRequiredError());
+                }
+            }
             broker.AddDomainEvent(new BrokerCreatedEvnt(id.Value , userId.Value));
             return Result<Broker>.Success(broker);
         }

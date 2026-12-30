@@ -56,6 +56,14 @@ namespace Barandaz.Application.Broker.Commands.ApproveOfferingResquest
             if (!selectBrokerRes.IsSuccess)
                 return selectBrokerRes;
 
+            /*
+             * طبق فرایند مصوب: پس از تأیید کارگزار (و قفل اعتبار او)
+             * عرضه بلافاصله روی تابلو منتشر می‌شود.
+             */
+            Result publishRes = offering.PublishToBoard();
+            if (!publishRes.IsSuccess)
+                return publishRes;
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return Result.Success();
         }

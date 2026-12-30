@@ -49,6 +49,8 @@ namespace Barandaz.Infrastructure.SqlServer.Shared.EntitiesConfiguations
             builder.OwnsOne(x => x.OtpCode, otp =>
             {
                 otp.Property(o => o.Code).HasColumnName("OtpCode");
+                // انقضای کد OTP — قبلاً ذخیره نمی‌شد و بعد از لود همیشه منقضی تلقی می‌شد
+                otp.Property(o => o.ExpiredAt).HasColumnName("OtpExpiredAt");
             });
 
             builder.HasOne<Domian.Customer.Customer>()

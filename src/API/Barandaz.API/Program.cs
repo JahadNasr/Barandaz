@@ -1,4 +1,6 @@
 using Barandaz.API.Extensions;
+using Barandaz.Infrastructure.SqlServer.Shared;
+using Microsoft.EntityFrameworkCore;
 using Barandaz.Application;
 using Barandaz.Infrastructure.Caching.DependencyInjection;
 using Barandaz.Infrastructure.SimpleDateTime.DependencyInjection;
@@ -15,6 +17,17 @@ builder.Services
     .AddWebApiServices(builder.Configuration);
 
 var app = builder.Build();
+
+/*
+ * اعمال خودکار مایگریشن‌ها هنگام راه‌اندازی —
+ * بدون این، جداول جدید (معاملات، استان/شهر، فیلدهای حقوقی و انقضای OTP)
+ * ساخته نمی‌شوند و درخواست‌ها با خطا مواجه می‌شوند.
+ */
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BarandazDbContext>();
+    db.Database.Migrate();
+}
 
 app.UseMiddleware<Barandaz.API.Framework.GlobalExceptionHandlerMiddleware>();
 

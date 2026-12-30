@@ -18,15 +18,18 @@ namespace Barandaz.Application.Broker.Commands.IncreaseBrokerCredit
         private readonly IBrokerCreditRepositpory _creditRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly Domian.Framework.IIdGenerator<long> _idGenerator;
         public IncreaseBrokerCreditCommandHandler(
             IBrokerRepository brokerRepository,
             IBrokerCreditRepositpory brokerCreditRepositpory,
-            IUnitOfWork unitOfWork
+            IUnitOfWork unitOfWork,
+            Domian.Framework.IIdGenerator<long> idGenerator
             )
         {
             _brokerRepository = brokerRepository;
             _creditRepository = brokerCreditRepositpory;
             _unitOfWork = unitOfWork;
+            _idGenerator = idGenerator;
         }
         public async Task<Result> Handle(IncreaseBrokerCreditCommand request, CancellationToken cancellationToken)
         {
@@ -36,9 +39,24 @@ namespace Barandaz.Application.Broker.Commands.IncreaseBrokerCredit
             if (broker is null)
                 return Result.Failure(BrokerErrors.UserNotFoundError());
 
+            /*
+             * اگر کارگزار هنوز رکورد اعتبار ندارد، اول با مبلغ صفر ساخته می‌شود
+             * و سپس مبلغ درخواستی شارژ می‌گردد — در غیر این صورت هیچ راهی برای
+             * ایجاد اولین رکورد اعتبار وجود نداشت و کل جریان قفل می‌شد.
+             */
             var credit = await _creditRepository.GetByBrokerIdAsync(broker.Id, cancellationToken);
             if (credit is null)
-                return Result.Failure(BrokerErrors.CreditNotFoundError());
+            {
+                var createCreditRes = Domian.Broker_Credit.Broker_Credit.Create(
+                    Domian.Broker_Credit.BrokerCreditId.From(_idGenerator.GetId()),
+                    broker.Id);
+
+                if (!createCreditRes.IsSuccess)
+                    return createCreditRes;
+
+                credit = createCreditRes.Value;
+                await _creditRepository.AddAsync(credit, cancellationToken);
+            }
 
             //بخش سرویس بانک که باید به این بخش اضافه بشود
             //

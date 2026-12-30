@@ -49,6 +49,10 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
             if (user.Role is not UserRole.NotSet)
                 return Result.Failure<long>(BrokerErrors.UserRoleAlreadySetedError());
 
+            Result<Phone> phoneRes = Phone.Create(request.PhoneNumber);
+            if (!phoneRes.IsSuccess)
+                return Result.Failure<long>(phoneRes.Error);
+
             Result<Domian.Broker.Broker> res = Domian.Broker.Broker.Register(
                 BrokerId.From(_idGenerator.GetId()),
                 UserId.From(userId) , 
@@ -56,11 +60,14 @@ namespace Barandaz.Application.Broker.Commands.RegisterBroker
                 request.LastName , 
                 request.FatherName , 
                 NationalCode.Create(request.NationalCode) , 
-                Phone.Create(request.PhoneNumber).Value , 
-                request.LandlinePhone , 
+                phoneRes.Value , 
+                string.IsNullOrWhiteSpace(request.LandlinePhone) ? null : request.LandlinePhone , 
                 Address.Create(request.BrokerProvince , request.BrokerCity , request.BrokerAddress)  ,
                 request.status ,
-                request.BornDate
+                request.BornDate ,
+                request.CompanyName ,
+                request.CompanyRegisterNumber ,
+                request.CompanyNationalId
             );
 
             if (!res.IsSuccess)

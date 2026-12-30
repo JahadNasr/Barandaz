@@ -76,5 +76,46 @@ namespace Barandaz.Application.Offerings
                     ["Error"] = "Offering already has broker"
                 }
             );
+
+        public static Error OfferingNotFoundByIdError(long offeringId)
+            => Error.Create(
+                code: "Offering.NotFound",
+                message: "عرضه مورد نظر پیدا نشد",
+                new Dictionary<string, object>
+                {
+                    ["OfferingId"] = offeringId
+                }
+            );
+
+        public static Error OfferingNotYoursError(long offeringId)
+            => Error.Create(
+                code: "Offering.NotYours",
+                message: "این عرضه متعلق به شما نیست",
+                new Dictionary<string, object>
+                {
+                    ["OfferingId"] = offeringId
+                }
+            );
+
+        public static Error BrokerNotAssignedError(long offeringId)
+            => Error.Create(
+                code: "Offering.BrokerNotAssigned",
+                message: "این عرضه به کارگزار مشخص‌شده واگذار نشده است",
+                new Dictionary<string, object>
+                {
+                    ["OfferingId"] = offeringId
+                }
+            );
+
+        public static Error NotDisconnectableError(string status)
+            => Error.Create(
+                code: "Offering.NotDisconnectable",
+                message: $"در وضعیت فعلی عرضه ({status}) قطع همکاری با کارگزار امکان‌پذیر نیست",
+                new Dictionary<string, object>
+                {
+                    ["Status"] = status
+                }
+            );
     }
 }
+

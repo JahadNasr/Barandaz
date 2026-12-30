@@ -113,7 +113,7 @@ namespace Barandaz.Domian.Transactions
 
         public Result Lock(string escrowReference, long? creditLineId)
         {
-            if (Status != TransactionStatus.PendingCreditCheck)
+            if (Status != TransactionStatus.PendingCreditCheck && Status != TransactionStatus.PendingBrokerApproval)
                 return Result.Failure(TransactionErrors.InvalidStatusTransition);
 
             if (string.IsNullOrWhiteSpace(escrowReference))
@@ -130,8 +130,45 @@ namespace Barandaz.Domian.Transactions
             return Result.Success();
         }
 
-        // سایر متدها مانند MarkAsShipped, Settle, Cancel مشابه کد قبلی من هستند
-        // ...
+        // ─── فرایند خرید دو مرحله‌ای (مصوب BPMN) ────────────────────────
+        //
+        // مرحله ۱: خریدار درخواست خرید را ثبت می‌کند (کارگزار خود را انتخاب کرده است)
+        public static Result<Transaction> CreatePurchaseRequest(
+            TransactionId id,
+            long offeringId,
+            long buyerId,
+            long sellerId,
+            decimal quantity,
+            Money unitPrice,
+            Money platformFee,
+            int settlementWindowDays,
+            long brokerId)
+        {
+            var created = Create(
+                id, offeringId, buyerId, sellerId,
+                quantity, unitPrice, platformFee,
+                settlementWindowDays, brokerId);
+
+            if (!created.IsSuccess)
+                return created;
+
+            created.Value.Status = TransactionStatus.PendingBrokerApproval;
+            return created;
+        }
+
+        // مرحله ۲: رد درخواست توسط کارگزار
+        public Result Reject()
+        {
+            if (Status != TransactionStatus.PendingBrokerApproval)
+                return Result.Failure(TransactionErrors.InvalidStatusTransition);
+
+            Status = TransactionStatus.Cancelled;
+            UpdatedAt = DateTime.UtcNow;
+            return Result.Success();
+        }
+
+        // کد رهگیری معامله — TH-{عرضه}-TRK-{معامله}
+        public string TrackingCode => $"TH-{OfferingId}-TRK-{Id.Value}";
 
         // ─── Helpers ────────────────────────────────────────────────────
         public bool IsSettlementWindowExpired() =>

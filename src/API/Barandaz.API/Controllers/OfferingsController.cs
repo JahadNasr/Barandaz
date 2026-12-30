@@ -4,6 +4,8 @@ using Barandaz.Application.Offerings.Commands.CreateOffering;
 using Barandaz.Application.Offerings.Commands.ModifyOffering;
 using Barandaz.Application.Offerings.Commands.SelectSupplierBeoker;
 using Barandaz.Application.Offerings.Commands.SendOfferingRequestToBroker;
+using Barandaz.Application.Offerings.Commands.DisconnectBroker;
+using Barandaz.Application.Transactions.Purchase.CreatePurchaseRequest;
 using Barandaz.Application.Offerings.Queries.GetOfferingById;
 using Barandaz.Domian.Broker;
 using Barandaz.Domian.Offering;
@@ -56,6 +58,37 @@ namespace Barandaz.API.Controllers
         {
             var result = await _mediator.Send(new GetOfferingByIdQuery(OfferingId.From(id)), cancellationToken);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// مرحله ۱ خرید دو مرحله‌ای: ثبت درخواست خرید توسط خریدار
+        /// (تأیید نهایی توسط کارگزار انتخابی خریدار انجام می‌شود)
+        /// </summary>
+        [HttpPost("{offeringId:long}/purchase-requests")]
+        public async Task<IActionResult> CreatePurchaseRequest(
+            long offeringId,
+            [FromBody] CreatePurchaseRequestCommand command,
+            CancellationToken cancellationToken)
+        {
+            command.OfferingId = offeringId.ToString();
+
+            var result = await _mediator.Send(command, cancellationToken);
+            return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+        }
+
+        /// <summary>
+        /// قطع همکاری با کارگزار عرضه (کنسلی عرضه / لغو درخواست کارگزار)
+        /// </summary>
+        [HttpPost("{offeringId:long}/disconnect-broker")]
+        public async Task<IActionResult> DisconnectBroker(
+            long offeringId,
+            [FromBody] DisconnectBrokerCommand command,
+            CancellationToken cancellationToken)
+        {
+            command.OfferingId = offeringId.ToString();
+
+            var result = await _mediator.Send(command, cancellationToken);
+            return result.IsSuccess ? Ok(result) : BadRequest(result.Error);
         }
 
         [HttpPost("offering/attachment")]

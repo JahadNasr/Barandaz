@@ -7,6 +7,10 @@ using Barandaz.Application.Broker.Queries.GetBrokerProfile;
 using Barandaz.Application.Broker.Queries.GetBrokersLsit;
 using Barandaz.Application.Broker.Queries.GetOfferingRequests;
 using Barandaz.Application.DTO.Broker;
+using Barandaz.Application.DTO.Transactions;
+using Barandaz.Application.Transactions.Purchase.ApprovePurchaseRequest;
+using Barandaz.Application.Transactions.Purchase.GetBrokerPurchaseRequests;
+using Barandaz.Application.Transactions.Purchase.RejectPurchaseRequest;
 using Barandaz.Domian.Framework;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -71,6 +75,29 @@ namespace Barandaz.API.Controllers
         {
             Result<List<BrokerOfferingDto>> res = await _mediator.Send(command, ct);
             return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
+        }
+
+        /* ─── درخواست‌های خرید (کارتابل کارگزار) ─────────────────── */
+
+        [HttpGet("purchase-requests")]
+        public async Task<IActionResult> PurchaseRequests([FromQuery] GetBrokerPurchaseRequestsQuery command, CancellationToken ct)
+        {
+            var res = await _mediator.Send(command, ct);
+            return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
+        }
+
+        [HttpPost("purchase-requests/approve")]
+        public async Task<IActionResult> ApprovePurchaseRequest([FromBody] ApprovePurchaseRequestCommand command, CancellationToken ct)
+        {
+            var res = await _mediator.Send(command, ct);
+            return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
+        }
+
+        [HttpPost("purchase-requests/reject")]
+        public async Task<IActionResult> RejectPurchaseRequest([FromBody] RejectPurchaseRequestCommand command, CancellationToken ct)
+        {
+            var res = await _mediator.Send(command, ct);
+            return res.IsSuccess ? Ok(res) : BadRequest(res.Error);
         }
 
         [HttpGet]

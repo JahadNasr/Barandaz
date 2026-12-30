@@ -182,6 +182,27 @@ namespace Barandaz.Domian.Offering
         
 
 
+        // ─── انتقال به تابلو (بعد از تأیید کارگزار) ─────────────────────
+        public Result PublishToBoard()
+        {
+            if (Status != OfferingStatus.ApprovedByBroker)
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+
+            Status = OfferingStatus.Available;
+            return Result.Success();
+        }
+
+        // ─── لغو درخواست کارگزار (بازگشت به پیش‌نویس) ───────────────────
+        public Result RevokeBrokerRequest()
+        {
+            if (Status != OfferingStatus.PendingToBrokerApproval)
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+
+            SupplierBrokerId = null;
+            Status = OfferingStatus.Draft;
+            return Result.Success();
+        }
+
         public Result Modify(Money basePrice , Weight totalWeight , Weight minorder , int deliveryDays)
         {
             if (Status != OfferingStatus.ModificationRquirement)

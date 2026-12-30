@@ -43,6 +43,41 @@ namespace Barandaz.Domian.Transactions
 
         public static readonly Error CannotCancel = Error.Validation(
             "Transaction.CannotCancel", "معامله تسویه‌شده یا آزادشده قابل لغو نیست.");
-    }
+// ─── خطاهای فرایند خرید دو مرحله‌ای ────────────────────────────
+        public static readonly Error InvalidIds = Error.Validation(
+            "Transaction.InvalidIds", "شناسه‌های ارسال‌شده نامعتبر است.");
 
+        public static readonly Error CustomerNotRegistered = Error.Validation(
+            "Transaction.CustomerNotRegistered", "ابتدا پروفایل مشتری خود را تکمیل کنید.");
+
+        public static readonly Error CustomerNotBuyer = Error.Validation(
+            "Transaction.CustomerNotBuyer", "نقش شما اجازه ثبت درخواست خرید ندارد.");
+
+        public static readonly Error BuyerIsSupplier = Error.Validation(
+            "Transaction.BuyerIsSupplier", "عرضه‌کننده نمی‌تواند خریدار عرضه خودش باشد.");
+
+        public static readonly Error OfferingNotTradable = Error.Validation(
+            "Transaction.OfferingNotTradable", "این عرضه در حال حاضر روی تابلو نیست و قابل معامله نیست.");
+
+        public static readonly Error BelowMinimumOrder = Error.Validation(
+            "Transaction.BelowMinimumOrder", "مقدار درخواست کمتر از حداقل سفارش این عرضه است.");
+
+        public static readonly Error InsufficientAvailableWeight = Error.Validation(
+            "Transaction.InsufficientAvailableWeight", "مقدار درخواست بیش از موجودی قابل معامله این عرضه است.");
+
+        public static readonly Error BrokerNotFound = Error.Validation(
+            "Transaction.BrokerNotFound", "کارگزار انتخابی یافت نشد.");
+
+        public static readonly Error TransactionNotFound = Error.Validation(
+            "Transaction.NotFound", "معامله مورد نظر یافت نشد.");
+
+        public static readonly Error NotAssignedBroker = Error.Validation(
+            "Transaction.NotAssignedBroker", "این درخواست خرید برای کارگزار شما ثبت نشده است.");
+
+        public static readonly Error NotPendingApproval = Error.Validation(
+            "Transaction.NotPendingApproval", "این درخواست در وضعیت انتظار تأیید کارگزار نیست.");
+
+        public static readonly Error BrokerCreditNotFound = Error.Validation(
+            "Transaction.BrokerCreditNotFound", "اعتبار کارگزاری شما ثبت نشده است؛ ابتدا اعتبار خود را شارژ کنید.");
+    }
 }
