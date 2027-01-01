@@ -49,6 +49,7 @@ namespace Barandaz.Infrastructure.SqlServer
             services.AddTransient<IBrokerCreditRepositpory, BrokerCreditRepository>();
             services.AddTransient<IUnitOfWork, UnitOfWork>();
             services.AddTransient<IOfferingAttachmentRepository, OfferingAttachmentRepository>();
+            services.AddTransient<Application.Contract.Persistence.ITransactionsReadDbContext, Shared.TransactionsReadDbContext>();
 
             return services;
         }

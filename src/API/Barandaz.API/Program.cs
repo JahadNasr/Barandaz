@@ -35,6 +35,9 @@ using (var scope = app.Services.CreateScope())
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine("✓ اتصال به دیتابیس برقرار و مایگریشن‌ها اعمال شدند.");
         Console.ResetColor();
+
+        // ثبت داده تستی (فقط اگر دیتابیس خالی باشد)
+        await Barandaz.API.DbSeeder.SeedAsync(scope.ServiceProvider);
     }
     catch (Exception ex)
     {

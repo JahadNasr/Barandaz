@@ -5,6 +5,7 @@ using Barandaz.Application.Offerings.Commands.ModifyOffering;
 using Barandaz.Application.Offerings.Commands.SelectSupplierBeoker;
 using Barandaz.Application.Offerings.Commands.SendOfferingRequestToBroker;
 using Barandaz.Application.Offerings.Queries.GetOfferingById;
+using Barandaz.Application.Transactions.PurchaseFlow;
 using Barandaz.Domian.Broker;
 using Barandaz.Domian.Offering;
 using MediatR;
@@ -64,11 +65,28 @@ namespace Barandaz.API.Controllers
             var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);
         }
+        // مرحله ۱ خرید دو مرحله‌ای: ثبت درخواست خرید توسط مشتری
+        [HttpPost("{id:long}/purchase-requests")]
+        public async Task<IActionResult> SubmitPurchaseRequest(long id, [FromBody] SubmitPurchaseRequestBody body, CancellationToken ct)
+        {
+            var command = new SubmitPurchaseRequestCommand(body.UserId, id, body.Quantity, body.BrokerId);
+            var result = await _mediator.Send(command, ct);
+            return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+        }
+
         [HttpGet("attachments/{offeringId:long}")]
         public async Task<IActionResult> UploadAttachments([FromRoute] GetOfferingAttachmentsQuery command, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);
         }
+    }
+
+    // بدنه درخواست خرید از فرانت
+    public class SubmitPurchaseRequestBody
+    {
+        public string UserId { get; set; } = string.Empty;
+        public decimal Quantity { get; set; }
+        public long BrokerId { get; set; }
     }
 }

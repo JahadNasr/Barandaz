@@ -10,6 +10,7 @@ using Barandaz.Application.Customer.Queries.GetCustomerProfile;
 using Barandaz.Application.Customer.Queries.GetCustomerWallet;
 using Barandaz.Application.DTO.Customer;
 using Barandaz.Application.Offerings.Queries.Common;
+using Barandaz.Application.Transactions.PurchaseFlow;
 using Barandaz.Domian.Framework;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -93,6 +94,14 @@ namespace Barandaz.API.Controllers
             return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
         }
 
+
+        // خریدهای من — فهرست معاملات خرید مشتری
+        [HttpGet("purchases")]
+        public async Task<IActionResult> GetMyPurchases([FromQuery] string UserId, CancellationToken ct)
+        {
+            var result = await _mediator.Send(new GetCustomerPurchasesQuery(UserId), ct);
+            return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+        }
 
         [HttpPost("bankaccount")]
         public async Task<IActionResult> SetBankAccount([FromBody] SetBankAccountCommand command)

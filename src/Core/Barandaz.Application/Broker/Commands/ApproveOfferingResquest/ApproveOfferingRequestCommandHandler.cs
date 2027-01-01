@@ -56,6 +56,12 @@ namespace Barandaz.Application.Broker.Commands.ApproveOfferingResquest
             if (!selectBrokerRes.IsSuccess)
                 return selectBrokerRes;
 
+            // قاعده طلایی: تایید کارگزار = قفل اعتبار + رفتن عرضه روی تابلو
+            // زمان پایان حراج: ۷ روز پیش‌فرض (در آینده از تنظیمات محصول خوانده می‌شود)
+            Result publishRes = offering.PublishToBoard(DateTimeOffset.UtcNow.AddDays(7));
+            if (!publishRes.IsSuccess)
+                return publishRes;
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return Result.Success();
         }

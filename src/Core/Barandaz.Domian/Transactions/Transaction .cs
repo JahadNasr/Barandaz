@@ -133,6 +133,17 @@ namespace Barandaz.Domian.Transactions
         // سایر متدها مانند MarkAsShipped, Settle, Cancel مشابه کد قبلی من هستند
         // ...
 
+        // ─── لغو معامله (رد درخواست خرید توسط کارگزار یا انصراف) ────────
+        public Result Cancel()
+        {
+            if (Status == TransactionStatus.Settled || Status == TransactionStatus.Released)
+                return Result.Failure(TransactionErrors.InvalidStatusTransition);
+
+            Status = TransactionStatus.Cancelled;
+            UpdatedAt = DateTime.UtcNow;
+            return Result.Success();
+        }
+
         // ─── Helpers ────────────────────────────────────────────────────
         public bool IsSettlementWindowExpired() =>
             LockedAt.HasValue && DateTime.UtcNow > LockedAt.Value.AddDays(SettlementWindowDays);

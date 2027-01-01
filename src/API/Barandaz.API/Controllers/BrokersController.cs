@@ -7,6 +7,7 @@ using Barandaz.Application.Broker.Queries.GetBrokerProfile;
 using Barandaz.Application.Broker.Queries.GetBrokersLsit;
 using Barandaz.Application.Broker.Queries.GetOfferingRequests;
 using Barandaz.Application.DTO.Broker;
+using Barandaz.Application.Transactions.PurchaseFlow;
 using Barandaz.Domian.Framework;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -73,11 +74,51 @@ namespace Barandaz.API.Controllers
             return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
         }
 
+        // کارتابل درخواست‌های خرید کارگزار
+        [HttpGet("purchase-requests")]
+        public async Task<IActionResult> GetPurchaseRequests([FromQuery] string UserId, CancellationToken ct)
+        {
+            var result = await _mediator.Send(new GetBrokerPurchaseRequestsQuery(UserId), ct);
+            return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+        }
+
+        // مرحله ۲ خرید: تایید کارگزار = قفل اعتبار + رزرو وزن + کد رهگیری
+        [HttpPost("purchase-requests/approve")]
+        public async Task<IActionResult> ApprovePurchaseRequest([FromBody] ApprovePurchaseRequestBody body, CancellationToken ct)
+        {
+            var command = new ApprovePurchaseRequestCommand(body.UserId, body.TransactionId);
+            var result = await _mediator.Send(command, ct);
+            return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+        }
+
+        // رد درخواست خرید (بدون قفل اعتبار)
+        [HttpPost("purchase-requests/reject")]
+        public async Task<IActionResult> RejectPurchaseRequest([FromBody] RejectPurchaseRequestBody body, CancellationToken ct)
+        {
+            var command = new RejectPurchaseRequestCommand(body.UserId, body.TransactionId, body.Reason ?? string.Empty);
+            var result = await _mediator.Send(command, ct);
+            return result.IsSuccess ? Ok() : BadRequest(result.Error);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetBrokers(CancellationToken ct)
         {
             Result<List<BrokerDto>> res = await _mediator.Send(new GetBrokersListQuery(), ct);
             return res.IsSuccess ? Ok(res.Value) : BadRequest(res.Error);
         }
+    }
+
+    // بدنه‌های درخواست‌های خرید کارگزار
+    public class ApprovePurchaseRequestBody
+    {
+        public string UserId { get; set; } = string.Empty;
+        public long TransactionId { get; set; }
+    }
+
+    public class RejectPurchaseRequestBody
+    {
+        public string UserId { get; set; } = string.Empty;
+        public long TransactionId { get; set; }
+        public string? Reason { get; set; }
     }
 }

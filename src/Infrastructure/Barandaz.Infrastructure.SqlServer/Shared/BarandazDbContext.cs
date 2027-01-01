@@ -41,6 +41,7 @@ namespace Barandaz.Infrastructure.SqlServer.Shared
         public DbSet<Domian.Product.Product> Products
             => Set<Domian.Product.Product>();
 
+        public DbSet<Domian.Transactions.Transaction> Transactions => Set<Domian.Transactions.Transaction>();
         public DbSet<Domian.Wallet.Wallet> Wallets
             => Set<Domian.Wallet.Wallet>();
 
