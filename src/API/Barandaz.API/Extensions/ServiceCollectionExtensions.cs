@@ -32,7 +32,12 @@ namespace Barandaz.API.Extensions
                 options.AddPolicy("Frontend", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:5173")
+                        .SetIsOriginAllowed(origin =>
+                            // در توسعه: هر پورت لوکال (Vite ممکن است پورت عوض کند)
+                            origin.StartsWith("http://localhost:") ||
+                            origin.StartsWith("http://127.0.0.1:") ||
+                            // در استقرار: دامنه خود سایت
+                            origin.StartsWith("https://talar.barandaz.ir"))
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });

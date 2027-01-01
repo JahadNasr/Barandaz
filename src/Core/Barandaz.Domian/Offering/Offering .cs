@@ -267,6 +267,17 @@ namespace Barandaz.Domian.Offering
         }
 
         // رفتار: تأیید و ارسال به تابلو
+        // پس از تایید کارگزار: انتشار روی تابلو با زمان پایان حراج
+        public Result PublishToBoard(DateTimeOffset auctionEndTime)
+        {
+            if (Status != OfferingStatus.ApprovedByBroker && Status != OfferingStatus.Available)
+                return Result.Failure(OfferingErrors.NotDraft(Status.ToString()));
+
+            Status = OfferingStatus.Available;
+            AuctionEndTime = auctionEndTime;
+            return Result.Success();
+        }
+
         public Result ApproveAndMoveToBoard(string tradingSymbol, DateTime auctionStartTime)
         {
             if (IsAggregated)

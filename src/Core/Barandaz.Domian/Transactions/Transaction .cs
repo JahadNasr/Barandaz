@@ -170,6 +170,17 @@ namespace Barandaz.Domian.Transactions
         // کد رهگیری معامله — TH-{عرضه}-TRK-{معامله}
         public string TrackingCode => $"TH-{OfferingId}-TRK-{Id.Value}";
 
+        // ─── لغو معامله (رد درخواست خرید توسط کارگزار یا انصراف) ────────
+        public Result Cancel()
+        {
+            if (Status == TransactionStatus.Settled || Status == TransactionStatus.Released)
+                return Result.Failure(TransactionErrors.InvalidStatusTransition);
+
+            Status = TransactionStatus.Cancelled;
+            UpdatedAt = DateTime.UtcNow;
+            return Result.Success();
+        }
+
         // ─── Helpers ────────────────────────────────────────────────────
         public bool IsSettlementWindowExpired() =>
             LockedAt.HasValue && DateTime.UtcNow > LockedAt.Value.AddDays(SettlementWindowDays);

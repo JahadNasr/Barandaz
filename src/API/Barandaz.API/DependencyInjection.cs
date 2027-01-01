@@ -44,7 +44,7 @@ namespace Barandaz.API
                 options.AddPolicy("Frontend", policy =>
                 {
                     policy
-                        .WithOrigins("https://nasragrimarket.ir")
+                        .WithOrigins("https://nasragrimarket.ir", "http://localhost:5174")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });

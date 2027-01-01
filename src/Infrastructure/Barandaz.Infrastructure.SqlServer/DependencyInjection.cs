@@ -28,8 +28,15 @@ namespace Barandaz.Infrastructure.SqlServer
 
             services.AddDbContext<BarandazDbContext>(opt =>
                 opt.UseSqlServer(connectionString, sql =>
-                    sql.MigrationsAssembly(typeof(BarandazDbContext).Assembly.FullName)
-                )
+                {
+                    sql.MigrationsAssembly(typeof(BarandazDbContext).Assembly.FullName);
+                    // تاب‌آوری در برابر خطاهای موقت اتصال به SQL Server
+                    // (پیام «transient failure» که قبلاً دیدید همین را پیشنهاد می‌داد)
+                    sql.EnableRetryOnFailure(
+                        maxRetryCount: 6,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd: null);
+                })
             );
             services.AddTransient<IUserRepository, UserRepository>();
             services.AddTransient<ICustomerRepository, CustomerRepository>();
@@ -42,7 +49,7 @@ namespace Barandaz.Infrastructure.SqlServer
             services.AddTransient<IBrokerCreditRepositpory, BrokerCreditRepository>();
             services.AddTransient<IUnitOfWork, UnitOfWork>();
             services.AddTransient<IOfferingAttachmentRepository, OfferingAttachmentRepository>();
-
+            
             return services;
         }
     }

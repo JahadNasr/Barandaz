@@ -6,4 +6,4 @@ obj/
 *.userosscache
 *.sln.docstates
 .env
-.env.*
+.env.*src/API/Barandaz.API/core

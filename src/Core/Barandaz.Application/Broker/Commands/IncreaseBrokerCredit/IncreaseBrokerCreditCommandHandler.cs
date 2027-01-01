@@ -18,12 +18,12 @@ namespace Barandaz.Application.Broker.Commands.IncreaseBrokerCredit
         private readonly IBrokerCreditRepositpory _creditRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly Domian.Framework.IIdGenerator<long> _idGenerator;
+        private readonly IIdGenerator<long> _idGenerator;
         public IncreaseBrokerCreditCommandHandler(
             IBrokerRepository brokerRepository,
             IBrokerCreditRepositpory brokerCreditRepositpory,
             IUnitOfWork unitOfWork,
-            Domian.Framework.IIdGenerator<long> idGenerator
+            IIdGenerator<long> idGenerator
             )
         {
             _brokerRepository = brokerRepository;
@@ -47,8 +47,8 @@ namespace Barandaz.Application.Broker.Commands.IncreaseBrokerCredit
             var credit = await _creditRepository.GetByBrokerIdAsync(broker.Id, cancellationToken);
             if (credit is null)
             {
-                var createCreditRes = Domian.Broker_Credit.Broker_Credit.Create(
-                    Domian.Broker_Credit.BrokerCreditId.From(_idGenerator.GetId()),
+                var createCreditRes = global::Barandaz.Domian.Validity.Barandaz.Domian.Broker_Credit.Broker_Credit.Create(
+                    global::Barandaz.Domian.Validity.BrokerCreditId.From(_idGenerator.GetId()),
                     broker.Id);
 
                 if (!createCreditRes.IsSuccess)

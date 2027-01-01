@@ -1,4 +1,5 @@
 ﻿using Barandaz.Application.Auth.Commands.RequestOtp;
+using Barandaz.Application.Auth.Commands.DevLogin;
 using Barandaz.Application.Auth.Commands.VerifyOtp;
 using Barandaz.Application.DTOs.Auth;
 using Barandaz.Domian.Framework;
@@ -27,6 +28,14 @@ namespace Barandaz.API.Controllers
 
         [HttpPost]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpCommand command)
+        {
+            Result<AuthResponseDto> result = await _mediator.Send(command);
+            return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
+        }
+
+        // ورود سریع با شماره موبایل + رمز (توسعه/تست) — بدون کد پیامکی
+        [HttpPost("dev-login")]
+        public async Task<IActionResult> DevLogin([FromBody] DevLoginCommand command)
         {
             Result<AuthResponseDto> result = await _mediator.Send(command);
             return result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
